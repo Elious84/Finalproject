@@ -1,0 +1,43 @@
+# Blueprint Render : backend Laravel (Docker), base PostgreSQL hébergée sur Supabase
+services:
+  - type: web
+    name: finalproject-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_SSLMODE
+        value: require
+      - key: MAIL_MAILER
+        value: log
+      - key: JEB_AUTO_SYNC
+        value: "false"
+      # Valeurs à renseigner dans Render (Supabase > Connect > Session pooler)
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_DATABASE
+        value: postgres
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: JEB_INCUBATOR_GROUP_TOKEN
+        sync: false
+      - key: JEB_IMPORT_ON_START
+        value: "false"

@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('jeb_users', function (Blueprint $table) {
-            $table->rememberToken();
+            if (!Schema::hasColumn('jeb_users', 'remember_token')) {
+                $table->rememberToken();
+            }
         });
     }
 
