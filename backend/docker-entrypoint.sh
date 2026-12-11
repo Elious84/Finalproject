@@ -24,6 +24,11 @@ php artisan config:clear >/dev/null
 php artisan migrate --force --schema-path=/nonexistent.sql
 php artisan storage:link >/dev/null 2>&1 || true
 
+# Données de démo (idempotent : n'insère que ce qui manque)
+if [ "$SEED_DEMO_DATA" = "true" ]; then
+  php artisan db:seed --class=DemoDataSeeder --force
+fi
+
 # Import optionnel des données JEB (nécessite JEB_INCUBATOR_GROUP_TOKEN)
 if [ "$JEB_IMPORT_ON_START" = "true" ] && [ -n "$JEB_INCUBATOR_GROUP_TOKEN" ]; then
   php artisan jeb:import-all || echo "Import JEB échoué, on continue."

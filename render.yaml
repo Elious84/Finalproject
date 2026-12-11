@@ -21,6 +21,8 @@ services:
         value: require
       - key: MAIL_MAILER
         value: log
+      - key: SEED_DEMO_DATA
+        value: "true"
       - key: JEB_AUTO_SYNC
         value: "false"
       # Supabase > Connect > Session pooler (IPv4, compatible Render)

@@ -33,6 +33,7 @@ services:
       DB_PASSWORD: jeb
       MAIL_MAILER: log
       JEB_AUTO_SYNC: "false"
+      SEED_DEMO_DATA: "true"
       JEB_IMPORT_ON_START: ${JEB_IMPORT_ON_START:-false}
       JEB_INCUBATOR_GROUP_TOKEN: ${JEB_INCUBATOR_GROUP_TOKEN:-}
     ports:
