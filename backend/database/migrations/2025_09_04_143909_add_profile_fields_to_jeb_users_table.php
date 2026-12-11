@@ -12,9 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('jeb_users', function (Blueprint $table) {
-            $table->string('firstname')->nullable()->after('name');
-            $table->text('bio')->nullable()->after('email');
-            $table->string('location')->nullable()->after('phone');
+            if (!Schema::hasColumn('jeb_users', 'firstname')) {
+                $table->string('firstname')->nullable()->after('name');
+            }
+            if (!Schema::hasColumn('jeb_users', 'bio')) {
+                $table->text('bio')->nullable()->after('email');
+            }
+            if (!Schema::hasColumn('jeb_users', 'location')) {
+                $table->string('location')->nullable()->after('phone');
+            }
         });
     }
 

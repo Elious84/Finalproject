@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('jeb_users', function (Blueprint $table) {
-            $table->longText('avatar_base64')->nullable()->after('location');
+            if (!Schema::hasColumn('jeb_users', 'avatar_base64')) {
+                $table->longText('avatar_base64')->nullable()->after('location');
+            }
         });
     }
 

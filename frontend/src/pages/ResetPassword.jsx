@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 
-const API_BASE_URL = "http://localhost:8000";
+import { API_BASE_URL } from "../config/api";
 
 const ResetPassword = () => {
   const location = useLocation();

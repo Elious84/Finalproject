@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import CardNav from '../components/CardNav'
 import Footer from '../sections/Footer'
 import TextType from '../components/TextType'
+import { API_BASE_URL } from '../config/api'
 
 import { MdEmail } from "react-icons/md";
 import { FaPhoneVolume } from "react-icons/fa6";
@@ -31,7 +32,7 @@ const About = () => {
     setSubmitStatus(null);
 
     try {
-      const response = await fetch('http://localhost:8000/api/contact', {
+      const response = await fetch(`${API_BASE_URL}/api/contact`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

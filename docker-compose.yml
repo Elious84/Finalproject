@@ -1,0 +1,60 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: jeb
+      POSTGRES_USER: jeb
+      POSTGRES_PASSWORD: jeb
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # Crée les tables jeb_* au premier démarrage (les migrations Laravel les complètent)
+      - ./backend/jeb_schema.sql:/docker-entrypoint-initdb.d/01_jeb_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jeb -d jeb"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:${BACKEND_PORT:-8000}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: jeb
+      DB_USERNAME: jeb
+      DB_PASSWORD: jeb
+      MAIL_MAILER: log
+      JEB_AUTO_SYNC: "false"
+      JEB_IMPORT_ON_START: ${JEB_IMPORT_ON_START:-false}
+      JEB_INCUBATOR_GROUP_TOKEN: ${JEB_INCUBATOR_GROUP_TOKEN:-}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - backend_storage:/var/www/html/storage/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:${BACKEND_PORT:-8000}
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
+  backend_storage:

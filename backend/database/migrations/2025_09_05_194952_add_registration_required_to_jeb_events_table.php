@@ -12,8 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('jeb_events', function (Blueprint $table) {
-            $table->boolean('registration_required')->default(false)->after('max_participants');
-            $table->string('contact_email')->nullable()->after('registration_required');
+            if (!Schema::hasColumn('jeb_events', 'registration_required')) {
+                $table->boolean('registration_required')->default(false)->after('max_participants');
+            }
+            if (!Schema::hasColumn('jeb_events', 'contact_email')) {
+                $table->string('contact_email')->nullable()->after('registration_required');
+            }
         });
     }
 
