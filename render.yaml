@@ -6,6 +6,7 @@ services:
     rootDir: backend
     dockerfilePath: ./Dockerfile
     plan: free
+    region: frankfurt
     healthCheckPath: /up
     envVars:
       - key: APP_ENV
@@ -22,22 +23,16 @@ services:
         value: log
       - key: JEB_AUTO_SYNC
         value: "false"
-      # Valeurs à renseigner dans Render (Supabase > Connect > Session pooler)
+      # Supabase > Connect > Session pooler (IPv4, compatible Render)
       - key: DB_HOST
-        sync: false
+        value: aws-1-eu-west-1.pooler.supabase.com
       - key: DB_PORT
         value: "5432"
       - key: DB_DATABASE
         value: postgres
       - key: DB_USERNAME
-        sync: false
+        value: postgres.jkoyxcdzejkecjnmztuu
+      # Mot de passe de la base Supabase, demandé par Render à la création
       - key: DB_PASSWORD
         sync: false
-      - key: APP_KEY
-        sync: false
-      - key: APP_URL
-        sync: false
-      - key: JEB_INCUBATOR_GROUP_TOKEN
-        sync: false
-      - key: JEB_IMPORT_ON_START
-        value: "false"
+      # APP_KEY est générée au démarrage si absente (voir docker-entrypoint.sh)
