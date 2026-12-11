@@ -1,0 +1,1602 @@
+# Documentation API JEB Incubator Backend - Exemples Complets React
+
+## Base URL
+http://localhost:8000/api
+
+## Principe : Backend → État React → Affichage HTML
+
+Chaque exemple suit le même principe :
+1. **Appel Backend** : Récupérer les données depuis l'API
+2. **Stockage** : Stocker dans l'état React (useState)
+3. **Affichage HTML** : Render des données triées et formatées
+
+## 1. EXEMPLE COMPLET : Afficher tous les fondateurs de startups (A à Z)
+
+### Component complet avec Backend → État → HTML
+```jsx
+import React, { useState, useEffect } from 'react';
+
+const FoundersListComponent = () => {
+  // 1. STOCKAGE : États React pour stocker les données
+  const [founders, setFounders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // 2. APPEL BACKEND : Récupérer startups + extraire fondateurs
+  const fetchFounders = async () => {
+    try {
+      setLoading(true);
+      
+      // Appel API pour récupérer toutes les startups
+      const response = await fetch('http://localhost:8000/api/jeb/startups?limit=1000');
+      const startups = await response.json();
+      
+      // Extraire tous les fondateurs de toutes les startups
+      const allFounders = [];
+      startups.forEach(startup => {
+        if (startup.founders && Array.isArray(startup.founders)) {
+          startup.founders.forEach(founder => {
+            allFounders.push({
+              ...founder,
+              startupName: startup.name,
+              startupId: startup.id
+            });
+          });
+        }
+      });
+      
+      // Trier les fondateurs par nom (A à Z)
+      const sortedFounders = allFounders.sort((a, b) => 
+        a.name.localeCompare(b.name)
+      );
+      
+      // Stocker dans l'état React
+      setFounders(sortedFounders);
+      
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Charger les données au montage du component
+  useEffect(() => {
+    fetchFounders();
+  }, []);
+
+  // 3. AFFICHAGE HTML : Render des données stockées
+  if (loading) {
+    return <div className="loading">Chargement des fondateurs...</div>;
+  }
+
+  if (error) {
+    return <div className="error">Erreur : {error}</div>;
+  }
+
+  return (
+    <div className="founders-container">
+      <h1>Liste des Fondateurs ({founders.length})</h1>
+      
+      <div className="founders-grid">
+        {founders.map((founder, index) => (
+          <div key={`${founder.startupId}-${index}`} className="founder-card">
+            <h3>{founder.name}</h3>
+            <p><strong>Startup :</strong> {founder.startupName}</p>
+            <p><strong>Email :</strong> {founder.email || 'Non renseigné'}</p>
+            <p><strong>Rôle :</strong> {founder.role || 'Fondateur'}</p>
+            {founder.has_image && (
+              <img 
+                src={`http://localhost:8000/api/jeb/images/founders/${founder.startupId}/${founder.id}`} 
+                alt={founder.name}
+                className="founder-image"
+              />
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default FoundersListComponent;
+```
+
+## 2. EXEMPLE : Afficher toutes les startups avec leurs détails
+
+```jsx
+import React, { useState, useEffect } from 'react';
+
+const StartupsListComponent = () => {
+  // 1. STOCKAGE
+  const [startups, setStartups] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [sortBy, setSortBy] = useState('name'); // name, sector, maturity
+
+  // 2. APPEL BACKEND
+  const fetchStartups = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('http://localhost:8000/api/jeb/startups?limit=1000');
+      const data = await response.json();
+      
+      // Trier selon le critère choisi
+      const sortedData = data.sort((a, b) => {
+        if (sortBy === 'name') return a.name.localeCompare(b.name);
+        if (sortBy === 'sector') return (a.sector || '').localeCompare(b.sector || '');
+        if (sortBy === 'maturity') return (a.maturity || '').localeCompare(b.maturity || '');
+        return 0;
+      });
+      
+      setStartups(sortedData);
+    } catch (error) {
+      console.error('Erreur:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchStartups();
+  }, [sortBy]);
+
+  // 3. AFFICHAGE HTML
+  if (loading) return <div>Chargement...</div>;
+
+  return (
+    <div className="startups-container">
+      <div className="header">
+        <h1>Liste des Startups ({startups.length})</h1>
+        
+        {/* Sélecteur de tri */}
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+          <option value="name">Trier par Nom (A-Z)</option>
+          <option value="sector">Trier par Secteur</option>
+          <option value="maturity">Trier par Maturité</option>
+        </select>
+      </div>
+
+      <div className="startups-list">
+        {startups.map(startup => (
+          <div key={startup.id} className="startup-card">
+            <div className="startup-header">
+              <h2>{startup.name}</h2>
+              <span className="startup-status">{startup.legal_status}</span>
+            </div>
+            
+            <div className="startup-info">
+              <p><strong>Secteur :</strong> {startup.sector || 'Non renseigné'}</p>
+              <p><strong>Maturité :</strong> {startup.maturity || 'Non renseigné'}</p>
+              <p><strong>Email :</strong> {startup.email || 'Non renseigné'}</p>
+              <p><strong>Téléphone :</strong> {startup.phone || 'Non renseigné'}</p>
+              <p><strong>Adresse :</strong> {startup.address || 'Non renseigné'}</p>
+            </div>
+
+            {startup.description && (
+              <div className="startup-description">
+                <h4>Description :</h4>
+                <p>{startup.description}</p>
+              </div>
+            )}
+
+            {startup.founders && startup.founders.length > 0 && (
+              <div className="startup-founders">
+                <h4>Fondateurs ({startup.founders.length}) :</h4>
+                <ul>
+                  {startup.founders.map((founder, index) => (
+                    <li key={index}>{founder.name} - {founder.role || 'Fondateur'}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default StartupsListComponent;
+```
+
+## 3. EXEMPLE : Afficher tous les investisseurs par type
+
+```jsx
+import React, { useState, useEffect } from 'react';
+
+const InvestorsListComponent = () => {
+  // 1. STOCKAGE
+  const [investors, setInvestors] = useState([]);
+  const [filteredInvestors, setFilteredInvestors] = useState([]);
+  const [selectedType, setSelectedType] = useState('all');
+  const [loading, setLoading] = useState(true);
+
+  // 2. APPEL BACKEND
+  const fetchInvestors = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('http://localhost:8000/api/jeb/investors?limit=1000');
+      const data = await response.json();
+      
+      // Trier par nom A-Z
+      const sorted = data.sort((a, b) => a.name.localeCompare(b.name));
+      setInvestors(sorted);
+      setFilteredInvestors(sorted);
+      
+    } catch (error) {
+      console.error('Erreur:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Filtrer par type d'investisseur
+  const filterByType = (type) => {
+    setSelectedType(type);
+    if (type === 'all') {
+      setFilteredInvestors(investors);
+    } else {
+      const filtered = investors.filter(investor => 
+        investor.investor_type === type
+      );
+      setFilteredInvestors(filtered);
+    }
+  };
+
+  useEffect(() => {
+    fetchInvestors();
+  }, []);
+
+  // 3. AFFICHAGE HTML
+  if (loading) return <div>Chargement des investisseurs...</div>;
+
+  // Récupérer tous les types uniques
+  const allTypes = [...new Set(investors.map(inv => inv.investor_type).filter(Boolean))];
+
+  return (
+    <div className="investors-container">
+      <h1>Liste des Investisseurs ({filteredInvestors.length})</h1>
+      
+      {/* Filtres par type */}
+      <div className="filters">
+        <button 
+          onClick={() => filterByType('all')}
+          className={selectedType === 'all' ? 'active' : ''}
+        >
+          Tous ({investors.length})
+        </button>
+        {allTypes.map(type => (
+          <button 
+            key={type}
+            onClick={() => filterByType(type)}
+            className={selectedType === type ? 'active' : ''}
+          >
+            {type} ({investors.filter(inv => inv.investor_type === type).length})
+          </button>
+        ))}
+      </div>
+
+      <div className="investors-grid">
+        {filteredInvestors.map(investor => (
+          <div key={investor.id} className="investor-card">
+            <h3>{investor.name}</h3>
+            <div className="investor-details">
+              <p><strong>Type :</strong> {investor.investor_type || 'Non renseigné'}</p>
+              <p><strong>Focus :</strong> {investor.investment_focus || 'Non renseigné'}</p>
+              <p><strong>Statut :</strong> {investor.legal_status || 'Non renseigné'}</p>
+              <p><strong>Email :</strong> {investor.email || 'Non renseigné'}</p>
+              <p><strong>Téléphone :</strong> {investor.phone || 'Non renseigné'}</p>
+              <p><strong>Adresse :</strong> {investor.address || 'Non renseigné'}</p>
+            </div>
+            
+            {investor.description && (
+              <div className="investor-description">
+                <h4>Description :</h4>
+                <p>{investor.description}</p>
+              </div>
+            )}
+
+            {investor.has_image && (
+              <img 
+                src={`http://localhost:8000/api/jeb/images/investors/${investor.id}`} 
+                alt={investor.name}
+                className="investor-image"
+              />
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default InvestorsListComponent;
+```
+
+## 4. EXEMPLE : Afficher toutes les actualités par catégorie et date
+
+```jsx
+import React, { useState, useEffect } from 'react';
+
+const NewsListComponent = () => {
+  // 1. STOCKAGE
+  const [news, setNews] = useState([]);
+  const [filteredNews, setFilteredNews] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [sortOrder, setSortOrder] = useState('desc'); // desc = plus récent d'abord
+  const [loading, setLoading] = useState(true);
+
+  // 2. APPEL BACKEND
+  const fetchNews = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('http://localhost:8000/api/jeb/news?limit=1000');
+      const data = await response.json();
+      
+      // Trier par date (plus récent d'abord par défaut)
+      const sorted = data.sort((a, b) => {
+        const dateA = new Date(a.news_date);
+        const dateB = new Date(b.news_date);
+        return sortOrder === 'desc' ? dateB - dateA : dateA - dateB;
+      });
+      
+      setNews(sorted);
+      setFilteredNews(sorted);
+      
+    } catch (error) {
+      console.error('Erreur:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Filtrer par catégorie
+  const filterByCategory = (category) => {
+    setSelectedCategory(category);
+    if (category === 'all') {
+      setFilteredNews(news);
+    } else {
+      const filtered = news.filter(item => item.category === category);
+      setFilteredNews(filtered);
+    }
+  };
+
+  // Changer l'ordre de tri
+  const changeSortOrder = (order) => {
+    setSortOrder(order);
+    const sorted = [...filteredNews].sort((a, b) => {
+      const dateA = new Date(a.news_date);
+      const dateB = new Date(b.news_date);
+      return order === 'desc' ? dateB - dateA : dateA - dateB;
+    });
+    setFilteredNews(sorted);
+  };
+
+  useEffect(() => {
+    fetchNews();
+  }, []);
+
+  // 3. AFFICHAGE HTML
+  if (loading) return <div>Chargement des actualités...</div>;
+
+  // Récupérer toutes les catégories uniques
+  const allCategories = [...new Set(news.map(item => item.category).filter(Boolean))];
+
+  return (
+    <div className="news-container">
+      <h1>Actualités ({filteredNews.length})</h1>
+      
+      {/* Contrôles de tri et filtrage */}
+      <div className="controls">
+        {/* Filtre par catégorie */}
+        <div className="category-filters">
+          <button 
+            onClick={() => filterByCategory('all')}
+            className={selectedCategory === 'all' ? 'active' : ''}
+          >
+            Toutes ({news.length})
+          </button>
+          {allCategories.map(category => (
+            <button 
+              key={category}
+              onClick={() => filterByCategory(category)}
+              className={selectedCategory === category ? 'active' : ''}
+            >
+              {category} ({news.filter(item => item.category === category).length})
+            </button>
+          ))}
+        </div>
+
+        {/* Tri par date */}
+        <div className="sort-controls">
+          <button 
+            onClick={() => changeSortOrder('desc')}
+            className={sortOrder === 'desc' ? 'active' : ''}
+          >
+            Plus récent
+          </button>
+          <button 
+            onClick={() => changeSortOrder('asc')}
+            className={sortOrder === 'asc' ? 'active' : ''}
+          >
+            Plus ancien
+          </button>
+        </div>
+      </div>
+
+      <div className="news-list">
+        {filteredNews.map(item => (
+          <div key={item.id} className="news-card">
+            <div className="news-header">
+              <h2>{item.title}</h2>
+              <div className="news-meta">
+                <span className="news-date">
+                  {new Date(item.news_date).toLocaleDateString('fr-FR')}
+                </span>
+                <span className="news-category">{item.category}</span>
+                {item.location && (
+                  <span className="news-location">{item.location}</span>
+                )}
+              </div>
+            </div>
+
+            {item.has_image && (
+              <img 
+                src={`http://localhost:8000/api/jeb/images/news/${item.id}`} 
+                alt={item.title}
+                className="news-image"
+              />
+            )}
+
+            {item.content && (
+              <div className="news-content">
+                <p>{item.content}</p>
+              </div>
+            )}
+
+            {item.startup_id && (
+              <div className="news-startup">
+                <small>Lié à la startup ID: {item.startup_id}</small>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default NewsListComponent;
+```
+
+## 5. EXEMPLE : Afficher tous les événements à venir et passés
+
+```jsx
+import React, { useState, useEffect } from 'react';
+
+const EventsListComponent = () => {
+  // 1. STOCKAGE
+  const [events, setEvents] = useState([]);
+  const [upcomingEvents, setUpcomingEvents] = useState([]);
+  const [pastEvents, setPastEvents] = useState([]);
+  const [viewMode, setViewMode] = useState('upcoming'); // upcoming, past, all
+  const [loading, setLoading] = useState(true);
+
+  // 2. APPEL BACKEND
+  const fetchEvents = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('http://localhost:8000/api/jeb/events?limit=1000');
+      const data = await response.json();
+      
+      const now = new Date();
+      
+      // Séparer événements passés et à venir
+      const upcoming = data.filter(event => {
+        const eventDate = new Date(event.event_date);
+        return eventDate >= now;
+      }).sort((a, b) => new Date(a.event_date) - new Date(b.event_date));
+      
+      const past = data.filter(event => {
+        const eventDate = new Date(event.event_date);
+        return eventDate < now;
+      }).sort((a, b) => new Date(b.event_date) - new Date(a.event_date));
+      
+      setEvents(data);
+      setUpcomingEvents(upcoming);
+      setPastEvents(past);
+      
+    } catch (error) {
+      console.error('Erreur:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchEvents();
+  }, []);
+
+  // 3. AFFICHAGE HTML
+  if (loading) return <div>Chargement des événements...</div>;
+
+  const getCurrentEvents = () => {
+    switch (viewMode) {
+      case 'upcoming': return upcomingEvents;
+      case 'past': return pastEvents;
+      case 'all': return events;
+      default: return upcomingEvents;
+    }
+  };
+
+  const currentEvents = getCurrentEvents();
+
+  return (
+    <div className="events-container">
+      <h1>Événements</h1>
+      
+      {/* Sélecteur de vue */}
+      <div className="view-selector">
+        <button 
+          onClick={() => setViewMode('upcoming')}
+          className={viewMode === 'upcoming' ? 'active' : ''}
+        >
+          À venir ({upcomingEvents.length})
+        </button>
+        <button 
+          onClick={() => setViewMode('past')}
+          className={viewMode === 'past' ? 'active' : ''}
+        >
+          Passés ({pastEvents.length})
+        </button>
+        <button 
+          onClick={() => setViewMode('all')}
+          className={viewMode === 'all' ? 'active' : ''}
+        >
+          Tous ({events.length})
+        </button>
+      </div>
+
+      <div className="events-list">
+        {currentEvents.map(event => (
+          <div key={event.id} className="event-card">
+            <div className="event-header">
+              <h2>{event.name}</h2>
+              <div className="event-meta">
+                <span className="event-date">
+                  {new Date(event.event_date).toLocaleDateString('fr-FR', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
+                </span>
+                <span className="event-type">{event.event_type}</span>
+                {event.location && (
+                  <span className="event-location">📍 {event.location}</span>
+                )}
+              </div>
+            </div>
+
+            {event.has_image && (
+              <img 
+                src={`http://localhost:8000/api/jeb/images/events/${event.id}`} 
+                alt={event.name}
+                className="event-image"
+              />
+            )}
+
+            <div className="event-details">
+              {event.description && <p>{event.description}</p>}
+              
+              {event.target_audience && (
+                <p><strong>Public cible :</strong> {event.target_audience}</p>
+              )}
+            </div>
+
+            <div className="event-status">
+              {new Date(event.event_date) >= new Date() ? (
+                <span className="status-upcoming">À venir</span>
+              ) : (
+                <span className="status-past">Passé</span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {currentEvents.length === 0 && (
+        <div className="no-events">
+          Aucun événement {viewMode === 'upcoming' ? 'à venir' : viewMode === 'past' ? 'passé' : ''} trouvé.
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default EventsListComponent;
+```
+
+## 6. EXEMPLE : Authentification complète avec gestion de cas spéciaux
+
+```jsx
+import React, { useState } from 'react';
+
+const LoginComponent = () => {
+  // 1. STOCKAGE
+  const [formData, setFormData] = useState({
+    email: '',
+    password: ''
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [showResetPassword, setShowResetPassword] = useState(false);
+
+  // 2. APPEL BACKEND - Login
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await fetch('http://localhost:8000/api/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        // Stocker les données utilisateur
+        localStorage.setItem('token', data.data.token);
+        localStorage.setItem('user', JSON.stringify(data.data.user));
+        
+        // Redirection ou mise à jour de l'état global
+        window.location.href = '/dashboard';
+        
+      } else if (data.action_required === 'reset_password') {
+        // CAS SPÉCIAL : mot de passe NULL
+        setError(data.message);
+        setShowResetPassword(true);
+        
+      } else {
+        setError('Identifiants incorrects');
+      }
+      
+    } catch (error) {
+      setError('Erreur de connexion');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // APPEL BACKEND - Mot de passe oublié
+  const handleForgotPassword = async () => {
+    try {
+      const response = await fetch('http://localhost:8000/api/forgot-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: formData.email })
+      });
+
+      const data = await response.json();
+      alert('Email de réinitialisation envoyé !');
+      
+    } catch (error) {
+      alert('Erreur lors de l\'envoi');
+    }
+  };
+
+  // 3. AFFICHAGE HTML
+  return (
+    <div className="login-container">
+      <h1>Connexion</h1>
+      
+      {error && (
+        <div className="error-message">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleLogin}>
+        <div className="form-group">
+          <input
+            type="email"
+            placeholder="Email"
+            value={formData.email}
+            onChange={(e) => setFormData({...formData, email: e.target.value})}
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <input
+            type="password"
+            placeholder="Mot de passe"
+            value={formData.password}
+            onChange={(e) => setFormData({...formData, password: e.target.value})}
+            required
+          />
+        </div>
+
+        <button type="submit" disabled={loading}>
+          {loading ? 'Connexion...' : 'Se connecter'}
+        </button>
+      </form>
+
+      {/* Bouton mot de passe oublié (apparaît si cas spécial détecté) */}
+      {showResetPassword && (
+        <div className="reset-password-section">
+          <p>Votre mot de passe n'est pas défini.</p>
+          <button onClick={handleForgotPassword}>
+            Définir mon mot de passe
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Component d'inscription avec gestion des utilisateurs existants
+const RegisterComponent = () => {
+  // 1. STOCKAGE
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    password_confirmation: ''
+  });
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState(''); // success, error
+
+  // 2. APPEL BACKEND - Register
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage('');
+
+    try {
+      const response = await fetch('http://localhost:8000/api/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        // Stocker les données utilisateur
+        localStorage.setItem('token', data.data.token);
+        localStorage.setItem('user', JSON.stringify(data.data.user));
+        
+        setMessage(data.message);
+        setMessageType('success');
+        
+        // Redirection après 2 secondes
+        setTimeout(() => {
+          window.location.href = '/dashboard';
+        }, 2000);
+        
+      } else {
+        setMessage(data.errors?.email?.[0] || 'Erreur lors de l\'inscription');
+        setMessageType('error');
+      }
+      
+    } catch (error) {
+      setMessage('Erreur de connexion');
+      setMessageType('error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 3. AFFICHAGE HTML
+  return (
+    <div className="register-container">
+      <h1>Inscription</h1>
+      
+      {message && (
+        <div className={`message ${messageType}`}>
+          {message}
+        </div>
+      )}
+
+      <form onSubmit={handleRegister}>
+        <div className="form-group">
+          <input
+            type="text"
+            placeholder="Nom"
+            value={formData.name}
+            onChange={(e) => setFormData({...formData, name: e.target.value})}
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <input
+            type="email"
+            placeholder="Email"
+            value={formData.email}
+            onChange={(e) => setFormData({...formData, email: e.target.value})}
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <input
+            type="password"
+            placeholder="Mot de passe"
+            value={formData.password}
+            onChange={(e) => setFormData({...formData, password: e.target.value})}
+            required
+          />
+        </div>
+
+        <div className="form-group">
+          <input
+            type="password"
+            placeholder="Confirmer le mot de passe"
+            value={formData.password_confirmation}
+            onChange={(e) => setFormData({...formData, password_confirmation: e.target.value})}
+            required
+          />
+        </div>
+
+        <button type="submit" disabled={loading}>
+          {loading ? 'Inscription...' : 'S\'inscrire'}
+        </button>
+      </form>
+    </div>
+  );
+};
+
+export { LoginComponent, RegisterComponent };
+```
+
+## 7. HOOK RÉUTILISABLE : Pour tous les types de données
+
+```jsx
+import { useState, useEffect } from 'react';
+
+// Hook personnalisé pour récupérer et gérer n'importe quel type de données JEB
+const useJebData = (endpoint, options = {}) => {
+  const { 
+    limit = 1000, 
+    autoFetch = true, 
+    sortBy = null,
+    filterBy = null 
+  } = options;
+
+  // 1. STOCKAGE
+  const [data, setData] = useState([]);
+  const [filteredData, setFilteredData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // 2. APPEL BACKEND
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const response = await fetch(`http://localhost:8000/api/jeb/${endpoint}?limit=${limit}`);
+      const result = await response.json();
+      
+      // Tri automatique si spécifié
+      let sortedResult = result;
+      if (sortBy) {
+        sortedResult = result.sort((a, b) => {
+          const aVal = a[sortBy] || '';
+          const bVal = b[sortBy] || '';
+          return aVal.localeCompare(bVal);
+        });
+      }
+      
+      setData(sortedResult);
+      setFilteredData(sortedResult);
+      
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fonction de filtrage
+  const filterData = (filterFn) => {
+    const filtered = data.filter(filterFn);
+    setFilteredData(filtered);
+  };
+
+  // Fonction de tri
+  const sortData = (sortField) => {
+    const sorted = [...filteredData].sort((a, b) => {
+      const aVal = a[sortField] || '';
+      const bVal = b[sortField] || '';
+      return aVal.localeCompare(bVal);
+    });
+    setFilteredData(sorted);
+  };
+
+  useEffect(() => {
+    if (autoFetch) {
+      fetchData();
+    }
+  }, [endpoint, limit, autoFetch]);
+
+  return {
+    data: filteredData,
+    allData: data,
+    loading,
+    error,
+    refetch: fetchData,
+    filterData,
+    sortData
+  };
+};
+
+// EXEMPLE D'UTILISATION DU HOOK POUR TOUS LES TYPES
+const UniversalListComponent = ({ type, title }) => {
+  const { data, loading, error, filterData, sortData } = useJebData(type, {
+    sortBy: 'name',
+    limit: 1000
+  });
+
+  // 3. AFFICHAGE HTML DYNAMIQUE
+  if (loading) return <div>Chargement de {title}...</div>;
+  if (error) return <div>Erreur: {error}</div>;
+
+  const renderItem = (item) => {
+    switch (type) {
+      case 'startups':
+        return (
+          <div key={item.id} className="item-card">
+            <h3>{item.name}</h3>
+            <p><strong>Secteur:</strong> {item.sector}</p>
+            <p><strong>Maturité:</strong> {item.maturity}</p>
+            <p><strong>Email:</strong> {item.email}</p>
+          </div>
+        );
+        
+      case 'investors':
+        return (
+          <div key={item.id} className="item-card">
+            <h3>{item.name}</h3>
+            <p><strong>Type:</strong> {item.investor_type}</p>
+            <p><strong>Focus:</strong> {item.investment_focus}</p>
+            <p><strong>Email:</strong> {item.email}</p>
+          </div>
+        );
+        
+      case 'partners':
+        return (
+          <div key={item.id} className="item-card">
+            <h3>{item.name}</h3>
+            <p><strong>Type:</strong> {item.partnership_type}</p>
+            <p><strong>Email:</strong> {item.email}</p>
+          </div>
+        );
+        
+      case 'news':
+        return (
+          <div key={item.id} className="item-card">
+            <h3>{item.title}</h3>
+            <p><strong>Date:</strong> {new Date(item.news_date).toLocaleDateString('fr-FR')}</p>
+            <p><strong>Catégorie:</strong> {item.category}</p>
+            <p>{item.content}</p>
+          </div>
+        );
+        
+      case 'events':
+        return (
+          <div key={item.id} className="item-card">
+            <h3>{item.name}</h3>
+            <p><strong>Date:</strong> {new Date(item.event_date).toLocaleDateString('fr-FR')}</p>
+            <p><strong>Type:</strong> {item.event_type}</p>
+            <p><strong>Lieu:</strong> {item.location}</p>
+          </div>
+        );
+        
+      case 'users':
+        return (
+          <div key={item.id} className="item-card">
+            <h3>{item.name}</h3>
+            <p><strong>Email:</strong> {item.email}</p>
+            <p><strong>Rôle:</strong> {item.role}</p>
+          </div>
+        );
+        
+      default:
+        return (
+          <div key={item.id} className="item-card">
+            <pre>{JSON.stringify(item, null, 2)}</pre>
+          </div>
+        );
+    }
+  };
+
+  return (
+    <div className="universal-list">
+      <h1>{title} ({data.length})</h1>
+      
+      <div className="controls">
+        <button onClick={() => sortData('name')}>Trier par nom</button>
+        {type === 'startups' && (
+          <>
+            <button onClick={() => sortData('sector')}>Trier par secteur</button>
+            <button onClick={() => filterData(item => item.sector === 'Tech')}>
+              Filtrer Tech
+            </button>
+          </>
+        )}
+        {type === 'events' && (
+          <button onClick={() => filterData(item => new Date(item.event_date) >= new Date())}>
+            Événements à venir
+          </button>
+        )}
+        <button onClick={() => filterData(() => true)}>Tout afficher</button>
+      </div>
+
+      <div className="items-grid">
+        {data.map(renderItem)}
+      </div>
+    </div>
+  );
+};
+
+// UTILISATION SIMPLE POUR CHAQUE TYPE
+const StartupsPage = () => <UniversalListComponent type="startups" title="Startups" />;
+const InvestorsPage = () => <UniversalListComponent type="investors" title="Investisseurs" />;
+const PartnersPage = () => <UniversalListComponent type="partners" title="Partenaires" />;
+const NewsPage = () => <UniversalListComponent type="news" title="Actualités" />;
+const EventsPage = () => <UniversalListComponent type="events" title="Événements" />;
+const UsersPage = () => <UniversalListComponent type="users" title="Utilisateurs" />;
+
+export { 
+  useJebData, 
+  UniversalListComponent,
+  StartupsPage,
+  InvestorsPage,
+  PartnersPage,
+  NewsPage,
+  EventsPage,
+  UsersPage
+};
+```
+
+## RÉSUMÉ COMPLET : Backend → État → HTML
+
+### Structure générale de chaque component :
+
+```jsx
+import React, { useState, useEffect } from 'react';
+
+const ExampleComponent = () => {
+  // 1. STOCKAGE (États React)
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  // ... autres états pour filtres, tri, etc.
+
+  // 2. APPEL BACKEND (Fetch API)
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('http://localhost:8000/api/jeb/endpoint');
+      const result = await response.json();
+      
+      // Traitement des données (tri, filtrage)
+      const processedData = result.sort((a, b) => a.name.localeCompare(b.name));
+      
+      // Stockage dans l'état
+      setData(processedData);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  // 3. AFFICHAGE HTML (JSX)
+  if (loading) return <div>Chargement...</div>;
+  if (error) return <div>Erreur: {error}</div>;
+
+  return (
+    <div>
+      <h1>Titre ({data.length})</h1>
+      <div className="items-grid">
+        {data.map(item => (
+          <div key={item.id} className="item-card">
+            <h3>{item.name}</h3>
+            {/* Affichage des propriétés de l'item */}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+```
+
+### Points clés à retenir :
+
+1. **Backend Call** : `fetch('http://localhost:8000/api/jeb/...')`
+2. **Stockage** : `useState([])` pour stocker les données
+3. **HTML** : `.map()` pour afficher chaque élément
+4. **Tri** : `.sort()` pour organiser A-Z
+5. **Filtres** : `.filter()` pour sélectionner certains éléments
+6. **Images** : `http://localhost:8000/api/jeb/images/type/id`
+7. **Gestion d'état** : loading, error, données filtrées
+8. **Authentification** : localStorage pour token/user
+
+### Tous les endpoints disponibles :
+- `/jeb/startups` → Startups avec fondateurs
+- `/jeb/investors` → Investisseurs par type
+- `/jeb/partners` → Partenaires
+- `/jeb/news` → Actualités par catégorie/date
+- `/jeb/events` → Événements passés/à venir
+- `/jeb/users` → Utilisateurs JEB
+- `/jeb/images/type/id` → Images de chaque entité
+
+### Authentification spéciale :
+- Login avec gestion mot de passe NULL
+- Register avec complétion d'utilisateurs existants
+- Utilise table `job_users` au lieu de `users`
+
+Cette documentation vous donne tous les exemples concrets pour implémenter n'importe quelle fonctionnalité en suivant le pattern : **Backend → État React → HTML**.
+
+### Événements
+```jsx
+// Récupérer la liste des événements
+const fetchEvents = async (skip = 0, limit = 100) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/events?skip=${skip}&limit=${limit}`);
+    const events = await response.json();
+    console.log('Liste des événements:', events);
+    return events;
+  } catch (error) {
+    console.error('Erreur récupération événements:', error);
+  }
+};
+
+// Récupérer un événement spécifique
+const fetchEvent = async (eventId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/events/${eventId}`);
+    const event = await response.json();
+    console.log('Détails événement:', event);
+    return event;
+  } catch (error) {
+    console.error('Erreur récupération événement:', error);
+  }
+};
+```
+
+### Utilisateurs JEB
+```jsx
+// Récupérer la liste des utilisateurs
+const fetchUsers = async (skip = 0, limit = 100) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/users?skip=${skip}&limit=${limit}`);
+    const users = await response.json();
+    console.log('Liste des utilisateurs:', users);
+    return users;
+  } catch (error) {
+    console.error('Erreur récupération utilisateurs:', error);
+  }
+};
+
+// Récupérer un utilisateur spécifique
+const fetchUser = async (userId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/users/${userId}`);
+    const user = await response.json();
+    console.log('Détails utilisateur:', user);
+    return user;
+  } catch (error) {
+    console.error('Erreur récupération utilisateur:', error);
+  }
+};
+
+// Récupérer un utilisateur par email
+const fetchUserByEmail = async (email) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/users/email/${email}`);
+    const user = await response.json();
+    console.log('Utilisateur par email:', user);
+    return user;
+  } catch (error) {
+    console.error('Erreur récupération utilisateur:', error);
+  }
+};
+```
+
+## Images (Public)
+
+### Images des fondateurs
+```jsx
+// Récupérer l'image d'un fondateur (retourne l'image directement)
+const fetchFounderImage = async (startupId, founderId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/images/founders/${startupId}/${founderId}`);
+    const imageBlob = await response.blob();
+    const imageUrl = URL.createObjectURL(imageBlob);
+    console.log('Image fondateur récupérée:', imageUrl);
+    return imageUrl;
+  } catch (error) {
+    console.error('Erreur récupération image fondateur:', error);
+  }
+};
+
+// Télécharger et sauvegarder l'image d'un fondateur en local
+const downloadFounderImage = async (startupId, founderId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/images/download/founders/${startupId}/${founderId}`, {
+      method: 'POST'
+    });
+    const result = await response.json();
+    console.log('Image fondateur téléchargée:', result);
+    return result;
+  } catch (error) {
+    console.error('Erreur téléchargement image fondateur:', error);
+  }
+};
+```
+
+### Images des investisseurs
+```jsx
+// Récupérer l'image d'un investisseur
+const fetchInvestorImage = async (investorId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/images/investors/${investorId}`);
+    const imageBlob = await response.blob();
+    const imageUrl = URL.createObjectURL(imageBlob);
+    console.log('Image investisseur récupérée:', imageUrl);
+    return imageUrl;
+  } catch (error) {
+    console.error('Erreur récupération image investisseur:', error);
+  }
+};
+
+// Télécharger et sauvegarder l'image d'un investisseur
+const downloadInvestorImage = async (investorId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/images/download/investors/${investorId}`, {
+      method: 'POST'
+    });
+    const result = await response.json();
+    console.log('Image investisseur téléchargée:', result);
+    return result;
+  } catch (error) {
+    console.error('Erreur téléchargement image investisseur:', error);
+  }
+};
+```
+
+### Images des actualités
+```jsx
+// Récupérer l'image d'une actualité
+const fetchNewsImage = async (newsId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/images/news/${newsId}`);
+    const imageBlob = await response.blob();
+    const imageUrl = URL.createObjectURL(imageBlob);
+    console.log('Image actualité récupérée:', imageUrl);
+    return imageUrl;
+  } catch (error) {
+    console.error('Erreur récupération image actualité:', error);
+  }
+};
+
+// Télécharger et sauvegarder l'image d'une actualité
+const downloadNewsImage = async (newsId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/images/download/news/${newsId}`, {
+      method: 'POST'
+    });
+    const result = await response.json();
+    console.log('Image actualité téléchargée:', result);
+    return result;
+  } catch (error) {
+    console.error('Erreur téléchargement image actualité:', error);
+  }
+};
+```
+
+### Images des événements
+```jsx
+// Récupérer l'image d'un événement
+const fetchEventImage = async (eventId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/images/events/${eventId}`);
+    const imageBlob = await response.blob();
+    const imageUrl = URL.createObjectURL(imageBlob);
+    console.log('Image événement récupérée:', imageUrl);
+    return imageUrl;
+  } catch (error) {
+    console.error('Erreur récupération image événement:', error);
+  }
+};
+
+// Télécharger et sauvegarder l'image d'un événement
+const downloadEventImage = async (eventId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/images/download/events/${eventId}`, {
+      method: 'POST'
+    });
+    const result = await response.json();
+    console.log('Image événement téléchargée:', result);
+    return result;
+  } catch (error) {
+    console.error('Erreur téléchargement image événement:', error);
+  }
+};
+```
+
+### Images des utilisateurs
+```jsx
+// Récupérer l'image d'un utilisateur
+const fetchUserImage = async (userId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/images/users/${userId}`);
+    const imageBlob = await response.blob();
+    const imageUrl = URL.createObjectURL(imageBlob);
+    console.log('Image utilisateur récupérée:', imageUrl);
+    return imageUrl;
+  } catch (error) {
+    console.error('Erreur récupération image utilisateur:', error);
+  }
+};
+
+// Télécharger et sauvegarder l'image d'un utilisateur
+const downloadUserImage = async (userId) => {
+  try {
+    const response = await fetch(`http://localhost:8000/api/jeb/images/download/users/${userId}`, {
+      method: 'POST'
+    });
+    const result = await response.json();
+    console.log('Image utilisateur téléchargée:', result);
+    return result;
+  } catch (error) {
+    console.error('Erreur téléchargement image utilisateur:', error);
+  }
+};
+```
+
+## Utilisateur connecté (Authentification requise)
+
+### Profil utilisateur
+```jsx
+// Récupérer les informations de l'utilisateur connecté
+const fetchCurrentUser = async () => {
+  try {
+    const token = localStorage.getItem('token');
+    const response = await fetch('http://localhost:8000/api/user', {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      }
+    });
+    
+    const user = await response.json();
+    console.log('Utilisateur connecté:', user);
+    return user;
+  } catch (error) {
+    console.error('Erreur récupération profil:', error);
+  }
+};
+```
+
+## Gestion d'erreurs et cas spéciaux
+
+### Gestion des erreurs dans React
+```jsx
+// Hook personnalisé pour la gestion d'erreur API
+const useApiCall = () => {
+  const handleApiError = (error, response = null) => {
+    if (response?.status === 401) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = '/login';
+    } else if (response?.status === 422) {
+      console.error('Erreurs de validation:', error.errors);
+      return error.errors;
+    } else if (response?.status === 404) {
+      console.error('Ressource non trouvée');
+    } else {
+      console.error('Erreur API:', error);
+    }
+  };
+
+  return { handleApiError };
+};
+
+// Exemple d'utilisation complète avec gestion d'erreur
+const LoginComponent = () => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const { handleApiError } = useApiCall();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await fetch('http://localhost:8000/api/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        localStorage.setItem('token', data.data.token);
+        localStorage.setItem('user', JSON.stringify(data.data.user));
+        // Redirection vers dashboard
+      } else if (data.action_required === 'reset_password') {
+        setError(data.message);
+        // Afficher bouton "Mot de passe oublié"
+      } else {
+        handleApiError(data, response);
+        setError('Identifiants incorrects');
+      }
+    } catch (error) {
+      handleApiError(error);
+      setError('Erreur de connexion');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      {error && <div className="error">{error}</div>}
+      <input
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="Email"
+        required
+      />
+      <input
+        type="password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        placeholder="Mot de passe"
+        required
+      />
+      <button type="submit" disabled={loading}>
+        {loading ? 'Connexion...' : 'Se connecter'}
+      </button>
+    </form>
+  );
+};
+```
+
+## Exemple complet d'utilisation en React
+
+### Hook personnalisé pour les données JEB
+```jsx
+import { useState, useEffect } from 'react';
+
+const useJebData = (endpoint, dependencies = []) => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch(`http://localhost:8000/api/jeb/${endpoint}`);
+        const result = await response.json();
+        setData(result);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, dependencies);
+
+  return { data, loading, error };
+};
+
+// Component exemple pour afficher les startups
+const StartupsComponent = () => {
+  const { data: startups, loading, error } = useJebData('startups?limit=10');
+
+  if (loading) return <div>Chargement...</div>;
+  if (error) return <div>Erreur: {error}</div>;
+
+  return (
+    <div>
+      <h2>Liste des Startups</h2>
+      {startups?.map(startup => (
+        <div key={startup.id} className="startup-card">
+          <h3>{startup.name}</h3>
+          <p>{startup.description}</p>
+          <p>Secteur: {startup.sector}</p>
+          <p>Maturité: {startup.maturity}</p>
+        </div>
+      ))}
+    </div>
+  );
+};
+```
+
+## Notes importantes
+
+### 1. Authentification
+- **Stockage sécurisé**: Stocker le token dans `localStorage` ou `sessionStorage`
+- **Auto-logout**: Supprimer le token en cas d'erreur 401
+- **Headers**: Toujours inclure `Authorization: Bearer {token}` pour les routes protégées
+
+### 2. Gestion d'état globale (avec Context)
+```jsx
+// Context pour l'authentification
+const AuthContext = createContext();
+
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem('user');
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+  
+  const [token, setToken] = useState(() => localStorage.getItem('token'));
+
+  const login = (userData, userToken) => {
+    setUser(userData);
+    setToken(userToken);
+    localStorage.setItem('user', JSON.stringify(userData));
+    localStorage.setItem('token', userToken);
+  };
+
+  const logout = () => {
+    setUser(null);
+    setToken(null);
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, token, login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+```
+
+### 3. Performance et optimisation
+- **Pagination**: Utiliser `skip` et `limit` pour éviter de charger trop de données
+- **Cache**: Implémenter un système de cache pour éviter les requêtes répétées
+- **Lazy loading**: Charger les images à la demande
+
+### 4. Mapping des tables
+- **Authentification**: `job_users` (champs: id, job_id, name, email, password, role, founder_id, investor_id)
+- **Startups**: `job_startups` (inclut founders_data en JSON)
+- **Investisseurs**: `job_investors`
+- **Partenaires**: `job_partners`
+- **Actualités**: `job_news` (liées aux startups via startup_id)
+- **Événements**: `job_events`
+- **Images**: `job_images` (métadonnées) + stockage Supabase

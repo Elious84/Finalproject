@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Key User Journeys - JEB Incubator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 40px;
+        }
+
+        .journey-section {
+            margin: 50px 0;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .admin-journey { background: linear-gradient(135deg, #ff6b6b, #ffa8a8); color: white; }
+        .founder-journey { background: linear-gradient(135deg, #4ecdc4, #7ce4dd); color: white; }
+        .investor-journey { background: linear-gradient(135deg, #ffe66d, #ffed8b); color: #333; }
+
+        .journey-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .journey-icon {
+            font-size: 3em;
+            margin-right: 20px;
+        }
+
+        .journey-title {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .key-pages {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .page-card {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .page-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .page-screenshot {
+            width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .page-screenshot:hover {
+            border-color: rgba(255,255,255,0.8);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .page-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin: 15px 0 10px 0;
+        }
+
+        .page-description {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .journey-flow {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            font-size: 1.1em;
+        }
+
+        .step-number {
+            background: rgba(255,255,255,0.3);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+        }
+
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 95%;
+            max-height: 95%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 10px;
+        }
+
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: #ff6b6b;
+        }
+
+        .modal-caption {
+            margin: auto;
+            display: block;
+            width: 80%;
+            max-width: 700px;
+            text-align: center;
+            color: #fff;
+            padding: 20px;
+            font-size: 18px;
+            background: rgba(0,0,0,0.8);
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .access-info {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid rgba(255,255,255,0.5);
+        }
+
+        .summary-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 40px 0;
+            color: #333;
+        }
+
+        .route-badge {
+            background: rgba(255,255,255,0.3);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Key User Journeys</h1>
+        <p class="subtitle">JEB Incubator Platform - Essential User Flows & Navigation</p>
+
+        <div class="summary-section" style="margin: 20px 0;">
+            <h3>Universal Login Flow</h3>
+            <p><strong>All users must follow this path:</strong></p>
+            <ol>
+                <li><strong>Login Portal (/login):</strong> All users start here regardless of role</li>
+                <li><strong>Home Page Redirect:</strong> After successful authentication, users are automatically redirected to their role-specific home page:
+                    <ul>
+                        <li><strong>Admins:</strong> Redirected to Admin Dashboard (/admin)</li>
+                        <li><strong>Founders:</strong> Redirected to Projects Catalog (/projects-catalog)</li>
+                        <li><strong>Investors:</strong> Redirected to Investment Discovery (/projects-catalog)</li>
+                    </ul>
+                </li>
+                <li><strong>Role-Specific Navigation:</strong> From their home page, users can access all features available to their role</li>
+            </ol>
+        </div>
+
+        <!-- ADMIN JOURNEY -->
+        <div class="journey-section admin-journey">
+            <div class="journey-header">
+                <div class="journey-icon"></div>
+                <div>
+                    <div class="journey-title">Admin User Journey</div>
+                    <div>Complete platform control and management</div>
+                </div>
+            </div>
+
+            <div class="access-info">
+                <strong>Access Level:</strong> Highest privileges - Full CRUD operations on all entities
+                <br><strong>Main Goal:</strong> Manage users, moderate content, analyze platform metrics
+            </div>
+
+            <div class="key-pages">
+                <div class="page-card">
+                    <img src="./images/login.png" alt="Admin Login" class="page-screenshot"
+                         onclick="openModal('./images/login.png', 'Admin Login - Authentication portal with role-based redirection')">
+                    <div class="page-title">Login Portal <span class="route-badge">/login</span></div>
+                    <div class="page-description">Admin authentication with immediate redirect to dashboard upon successful login</div>
+                </div>
+
+                <div class="page-card">
+                    <img src="./images/admin_dashboard.png" alt="Admin Dashboard" class="page-screenshot"
+                         onclick="openModal('./images/admin_dashboard.png', 'Admin Dashboard - Central control panel with statistics, user management, and platform analytics')">
+                    <div class="page-title">Admin Dashboard <span class="route-badge">/admin</span></div>
+                    <div class="page-description">Central command center with statistics, user management, content moderation tools</div>
+                </div>
+            </div>
+
+            <div class="journey-flow">
+                <h4>Admin User Flow:</h4>
+                <div class="flow-step">
+                    <div class="step-number">1</div>
+                    <div><strong>Login Portal</strong> → Enter admin credentials at /login</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">2</div>
+                    <div><strong>Home Page Redirect</strong> → Automatic redirect to Admin Dashboard (home page for admins)</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">3</div>
+                    <div><strong>Dashboard Overview</strong> → View platform statistics, recent activities, pending approvals</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">4</div>
+                    <div><strong>Management Tasks</strong> → Create/Edit/Delete startups, news, events, users</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">5</div>
+                    <div><strong>Content Moderation</strong> → Approve/reject submissions, manage user roles</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOUNDER JOURNEY -->
+        <div class="journey-section founder-journey">
+            <div class="journey-header">
+                <div class="journey-icon"></div>
+                <div>
+                    <div class="journey-title">Founder User Journey</div>
+                    <div>Startup creation and investor networking</div>
+                </div>
+            </div>
+
+            <div class="access-info">
+                <strong>Access Level:</strong> Startup management + all authenticated features
+                <br><strong>Main Goal:</strong> Create and promote startups, connect with investors
+            </div>
+
+            <div class="key-pages">
+                <div class="page-card">
+                    <img src="./images/project_catalog.png" alt="Projects Catalog" class="page-screenshot"
+                         onclick="openModal('./images/project_catalog.png', 'Projects Catalog - Browse existing startups, research competition, discover opportunities')">
+                    <div class="page-title">Projects Catalog <span class="route-badge">/projects-catalog</span></div>
+                    <div class="page-description">Explore existing startups, research market, identify networking opportunities</div>
+                </div>
+
+                <div class="page-card">
+                    <img src="./images/startup-create.png" alt="Create Startup" class="page-screenshot"
+                         onclick="openModal('./images/startup-create.png', 'Create Startup - Comprehensive form for startup registration with business details and funding goals')">
+                    <div class="page-title">Create Startup <span class="route-badge">/startup/create</span></div>
+                    <div class="page-description">Register new startup with business plan, team info, funding requirements</div>
+                </div>
+
+                <div class="page-card">
+                    <img src="./images/startup.png" alt="Manage Startups" class="page-screenshot"
+                         onclick="openModal('./images/startup.png', 'Startup Management - Dashboard for founders to track, edit, and promote their startup projects')">
+                    <div class="page-title">Startup Dashboard <span class="route-badge">/startup</span></div>
+                    <div class="page-description">Manage existing startups, track progress, update information, view analytics</div>
+                </div>
+            </div>
+
+            <div class="journey-flow">
+                <h4>Founder User Flow:</h4>
+                <div class="flow-step">
+                    <div class="step-number">1</div>
+                    <div><strong>Login Portal</strong> → Enter founder credentials at /login</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">2</div>
+                    <div><strong>Home Page Redirect</strong> → Automatic redirect to Projects Catalog (home page for founders)</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">3</div>
+                    <div><strong>Research Phase</strong> → Browse projects catalog → Study market competition</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">4</div>
+                    <div><strong>Startup Creation</strong> → Fill detailed application → Submit for review</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">5</div>
+                    <div><strong>Management</strong> → Update startup info → Track metrics → Engage with investors</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">6</div>
+                    <div><strong>Networking</strong> → Attend events → Message investors → Build partnerships</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INVESTOR JOURNEY -->
+        <div class="journey-section investor-journey">
+            <div class="journey-header">
+                <div class="journey-icon"></div>
+                <div>
+                    <div class="journey-title">Investor User Journey</div>
+                    <div>Discover and evaluate investment opportunities</div>
+                </div>
+            </div>
+
+            <div class="access-info">
+                <strong>Access Level:</strong> Browse and communication privileges
+                <br><strong>Main Goal:</strong> Find promising startups, evaluate opportunities, connect with founders
+            </div>
+
+            <div class="key-pages">
+                <div class="page-card">
+                    <img src="./images/project_catalog.png" alt="Investment Opportunities" class="page-screenshot"
+                         onclick="openModal('./images/project_catalog.png', 'Investment Opportunities - Advanced filtering and search for discovering promising startups seeking funding')">
+                    <div class="page-title">Investment Discovery <span class="route-badge">/projects-catalog</span></div>
+                    <div class="page-description">Filter startups by industry, stage, funding needs - discover investment opportunities</div>
+                </div>
+
+                <div class="page-card">
+                    <img src="./images/events-calendar.png" alt="Networking Events" class="page-screenshot"
+                         onclick="openModal('./images/events-calendar.png', 'Networking Events - Investor meetups, pitch sessions, and industry conferences for direct founder interaction')">
+                    <div class="page-title">Networking Events <span class="route-badge">/events-calendar</span></div>
+                    <div class="page-description">Attend pitch sessions, investor meetups, industry conferences for direct engagement</div>
+                </div>
+
+                <div class="page-card">
+                    <img src="./images/catalog-news.png" alt="Market Intelligence" class="page-screenshot"
+                         onclick="openModal('./images/catalog-news.png', 'Market Intelligence - Industry news, success stories, and market trends for informed investment decisions')">
+                    <div class="page-title">Market Intelligence <span class="route-badge">/news-catalog</span></div>
+                    <div class="page-description">Stay informed with industry trends, success stories, market analysis for smart investments</div>
+                </div>
+            </div>
+
+            <div class="journey-flow">
+                <h4>Investor User Flow:</h4>
+                <div class="flow-step">
+                    <div class="step-number">1</div>
+                    <div><strong>Login Portal</strong> → Enter investor credentials at /login</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">2</div>
+                    <div><strong>Home Page Redirect</strong> → Automatic redirect to Investment Discovery (home page for investors)</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">3</div>
+                    <div><strong>Market Research</strong> → Read industry news → Study market trends</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">4</div>
+                    <div><strong>Opportunity Discovery</strong> → Filter startups → Review business plans → Shortlist prospects</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">5</div>
+                    <div><strong>Due Diligence</strong> → Contact founders → Request detailed info → Evaluate potential</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">6</div>
+                    <div><strong>Networking</strong> → Attend events → Meet founders → Build relationships → Make investments</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="summary-section">
+            <h2>Platform Navigation Summary</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                <div>
+                    <h4>Admin Capabilities</h4>
+                    <ul>
+                        <li>Full platform control & analytics</li>
+                        <li>User role management</li>
+                        <li>Content approval workflow</li>
+                        <li>System configuration</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Founder Focus</h4>
+                    <ul>
+                        <li>Startup creation & management</li>
+                        <li>Investor networking</li>
+                        <li>Market research</li>
+                        <li>Progress tracking</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Investor Tools</h4>
+                    <ul>
+                        <li>Investment opportunity discovery</li>
+                        <li>Startup evaluation tools</li>
+                        <li>Founder communication</li>
+                        <li>Market intelligence</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; padding: 20px; background: #e8f4f8; border-radius: 10px;">
+                <h4>Key Success Metrics</h4>
+                <p><strong>Admin:</strong> User engagement, content quality, platform growth<br>
+                <strong>Founder:</strong> Startup applications, investor connections, funding success<br>
+                <strong>Investor:</strong> Startup discoveries, networking events attended, investment conversions</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="imageModal" class="modal">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modalImage">
+        <div id="caption" class="modal-caption"></div>
+    </div>
+
+    <script>
+        function openModal(imgSrc, caption) {
+            document.getElementById("imageModal").style.display = "block";
+            document.getElementById("modalImage").src = imgSrc;
+            document.getElementById("caption").innerHTML = caption;
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeModal() {
+            document.getElementById("imageModal").style.display = "none";
+            document.body.style.overflow = "auto";
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var modal = document.getElementById("imageModal");
+            modal.onclick = function(event) {
+                if (event.target == modal) closeModal();
+            }
+
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') closeModal();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\JebImageController;
+use App\Http\Controllers\Api\JebDataController;
+use App\Http\Controllers\ContactController;
+
+// Handle CORS preflight requests
+Route::options('{any}', function (Request $request) {
+    $origin = $request->headers->get('Origin');
+    $allowed = array_filter(array_map('trim', explode(',', env('FRONTEND_ORIGINS', 'http://localhost:5173,http://localhost:5174'))));
+    $allowOrigin = in_array($origin, $allowed, true) ? $origin : ($allowed[0] ?? '*');
+
+    return response('', 200)
+        ->header('Access-Control-Allow-Origin', $allowOrigin)
+        ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+        ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+        ->header('Access-Control-Allow-Credentials', 'true');
+})->where('any', '.*');
+
+// Authentication routes
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register']);
+
+// Email verification routes
+Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verifyFromUrl'])->name('verification.verify');
+Route::post('/email/resend-verification', [EmailVerificationController::class, 'resendVerification']);
+
+// Password reset routes
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail']);
+Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
+Route::get('/reset-password/{token}', function ($token) {
+    return view('password-reset', ['token' => $token]);
+})->name('password.reset');
+
+// JEB API Data routes (public access)
+Route::prefix('jeb')->group(function () {
+    // Startups
+    Route::get('/startups', [JebDataController::class, 'getStartups']);
+    Route::get('/startups/{startupId}', [JebDataController::class, 'getStartup']);
+    Route::get('/founders/{founderId}/startups', [JebDataController::class, 'getStartupsByFounder']);
+    Route::post('/startups', [JebDataController::class, 'createStartup']);
+    Route::put('/startups/{startupId}', [JebDataController::class, 'updateStartup']);
+    Route::delete('/startups/{startupId}', [JebDataController::class, 'deleteStartup']);
+
+    // Investors
+    Route::get('/investors', [JebDataController::class, 'getInvestors']);
+    Route::get('/investors/{investorId}', [JebDataController::class, 'getInvestor']);
+
+    // Partners
+    Route::get('/partners', [JebDataController::class, 'getPartners']);
+    Route::get('/partners/{partnerId}', [JebDataController::class, 'getPartner']);
+
+    // News
+    Route::get('/news', [JebDataController::class, 'getNews']);
+    Route::get('/news/{newsId}', [JebDataController::class, 'getNewsItem']);
+    Route::post('/news', [JebDataController::class, 'createNews']);
+    Route::post('/news/{newsId}', [JebDataController::class, 'updateNews']);
+    Route::delete('/news/{newsId}', [JebDataController::class, 'deleteNews']);
+
+    // Events
+    Route::get('/events', [JebDataController::class, 'getEvents']);
+    Route::get('/events/{eventId}', [JebDataController::class, 'getEvent']);
+    Route::post('/events', [JebDataController::class, 'createEvent']);
+    Route::post('/events/{eventId}', [JebDataController::class, 'updateEvent']);
+    Route::delete('/events/{eventId}', [JebDataController::class, 'deleteEvent']);
+
+    // Users
+    Route::get('/users', [JebDataController::class, 'getUsers']);
+    Route::get('/users/{userId}', [JebDataController::class, 'getUser']);
+    Route::get('/users/email/{email}', [JebDataController::class, 'getUserByEmail']);
+    Route::post('/users/{userId}', [JebDataController::class, 'updateUser']);
+});
+
+// JEB API Image routes (public access)
+Route::prefix('jeb/images')->group(function () {
+    // Get images (stream directly)
+    Route::get('/founders/{startupId}/{founderId}', [JebImageController::class, 'getFounderImage']);
+    Route::get('/investors/{investorId}', [JebImageController::class, 'getInvestorImage']);
+    Route::get('/news/{newsId}', [JebImageController::class, 'getNewsImage']);
+    Route::get('/events/{eventId}', [JebImageController::class, 'getEventImage']);
+    Route::get('/users/{userId}', [JebImageController::class, 'getUserImage']);
+
+    // Download images to local storage
+    Route::post('/download/founders/{startupId}/{founderId}', [JebImageController::class, 'downloadFounderImage']);
+    Route::post('/download/investors/{investorId}', [JebImageController::class, 'downloadInvestorImage']);
+    Route::post('/download/news/{newsId}', [JebImageController::class, 'downloadNewsImage']);
+    Route::post('/download/events/{eventId}', [JebImageController::class, 'downloadEventImage']);
+    Route::post('/download/users/{userId}', [JebImageController::class, 'downloadUserImage']);
+});
+
+// Contact form
+Route::post('/contact', [ContactController::class, 'sendContactMessage']);
+
+// Protected routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/user', [AuthController::class, 'getUser']);
+    Route::put('/user/profile', [AuthController::class, 'updateProfile']);
+    Route::post('/user/avatar', [AuthController::class, 'uploadAvatar']);
+    Route::delete('/user/avatar', [AuthController::class, 'deleteAvatar']);
+    Route::put('/user/password', [AuthController::class, 'changePassword']);
+
+    // Email verification routes (protected)
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'sendVerificationEmail']);
+    Route::post('/email/verify', [EmailVerificationController::class, 'verify']);
+
+    // Messaging routes (protected)
+    Route::prefix('jeb')->group(function () {
+        Route::get('/direct-messages', [\App\Http\Controllers\JebMessageController::class, 'index']);
+        Route::post('/direct-messages', [\App\Http\Controllers\JebMessageController::class, 'store']);
+        Route::get('/direct-messages/{directMessageId}/messages', [\App\Http\Controllers\JebMessageController::class, 'getMessages']);
+        Route::post('/direct-messages/{directMessageId}/messages', [\App\Http\Controllers\JebMessageController::class, 'sendMessage']);
+        Route::post('/direct-messages/{directMessageId}/read', [\App\Http\Controllers\JebMessageController::class, 'markAsRead']);
+    });
+
+    // Debug route to check user data
+    Route::get('/debug/user', function (Request $request) {
+        $user = $request->user();
+        return response()->json([
+            'user_data' => $user->toArray(),
+            'firstname' => $user->firstname,
+            'name' => $user->name,
+        ]);
+    });
+});
+
+// Fallback route for SPA
+Route::fallback(function () {
+    return response()->json(['message' => 'Route not found'], 404);
+});
