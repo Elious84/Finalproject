@@ -27,6 +27,7 @@ php artisan storage:link >/dev/null 2>&1 || true
 # Données de démo (idempotent : n'insère que ce qui manque)
 if [ "$SEED_DEMO_DATA" = "true" ]; then
   php artisan db:seed --class=DemoDataSeeder --force
+  php artisan cache:clear >/dev/null 2>&1 || true
 fi
 
 # Import optionnel des données JEB (nécessite JEB_INCUBATOR_GROUP_TOKEN)
