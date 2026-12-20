@@ -245,8 +245,8 @@ class DemoDataSeeder extends Seeder
         // Fondateurs existants -> comptes réels (bouton « Contacter »), seulement si la startup a encore l'équipe d'origine
         foreach ([1 => [101], 2 => [102], 4 => [103], 6 => [104], 7 => [105]] as $sid => $fids) {
             $row = DB::table('jeb_startups')->where('jeb_id', $sid)->first();
-            if ($row && str_contains((string) $row->founders_data, '"id":0')) {
-                $data = json_decode($row->founders_data, true) ?: [];
+            $data = $row ? (json_decode((string) $row->founders_data, true) ?: []) : [];
+            if ($row && isset($data[0]) && (int) ($data[0]['id'] ?? 0) === 0) {
                 $data[0] = $person($fids[0], 'CEO', $sid);
                 DB::table('jeb_startups')->where('jeb_id', $sid)->update(['founders_data' => json_encode($data)]);
             }

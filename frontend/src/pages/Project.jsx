@@ -9,6 +9,25 @@ import { getStartupById } from "../services/startupService";
 import Footer from "../sections/Footer";
 import { mockCurrentUser } from "../data/mockData";
 
+// Real photos (Unsplash via picsum.photos), chosen per sector. Falls back to local images if offline.
+const SECTOR_PHOTOS = {
+	Sustainability: [10, 17, 28, 55, 107, 159],
+	HealthTech: [7, 20, 42, 113, 4, 8],
+	FinTech: [3, 26, 7, 60, 9, 5],
+	EdTech: [24, 20, 1, 9, 42, 2],
+	SaaS: [0, 5, 48, 60, 119, 6],
+	AI: [48, 60, 0, 119, 96, 2],
+	DeepTech: [36, 60, 119, 96, 48, 26],
+	IoT: [36, 85, 107, 96, 60, 98],
+	Logistics: [88, 155, 69, 57, 22, 43],
+	Blockchain: [26, 36, 60, 3, 119, 5],
+};
+const photoUrls = (sector, id) => {
+	const pool = SECTOR_PHOTOS[sector] || [0, 1, 2, 5, 6, 8];
+	const start = Number(id) || 0;
+	return [0, 1, 2, 3].map((i) => `https://picsum.photos/id/${pool[(start + i) % pool.length]}/800/450`);
+};
+
 const Project = () => {
 	const { id } = useParams();
 	const navigate = useNavigate();
@@ -239,10 +258,16 @@ const Project = () => {
 						<div className="p-5">
 							<h2 className="text-lg font-semibold mb-3">Photos</h2>
 							<div className="grid grid-cols-2 gap-3">
-								<img src={photo1} alt="Project photo 1" className="aspect-video w-full object-cover rounded-lg" />
-								<img src={photo2} alt="Project photo 2" className="aspect-video w-full object-cover rounded-lg" />
-								<img src={photo2} alt="Project photo 3" className="aspect-video w-full object-cover rounded-lg" />
-								<img src={photo1} alt="Project photo 4" className="aspect-video w-full object-cover rounded-lg" />
+								{photoUrls(sector, id).map((src, i) => (
+									<img
+										key={src}
+										src={src}
+										alt={`Project photo ${i + 1}`}
+										loading="lazy"
+										onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = i % 3 ? photo2 : photo1; }}
+										className="aspect-video w-full object-cover rounded-lg bg-gray-100"
+									/>
+								))}
 							</div>
 						</div>
 					</div>
