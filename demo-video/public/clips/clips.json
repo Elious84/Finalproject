@@ -1,0 +1,172 @@
+{
+  "home": {
+    "file": "clips/home.mp4",
+    "duration": 33.266667,
+    "marks": [
+      {
+        "label": "Landing page",
+        "t": 1.663
+      },
+      {
+        "label": "Value proposition",
+        "t": 23.501
+      },
+      {
+        "label": "Footer",
+        "t": 33.515
+      }
+    ]
+  },
+  "catalog": {
+    "file": "clips/catalog.mp4",
+    "duration": 20.933333,
+    "marks": [
+      {
+        "label": "Catalog: 10 startups",
+        "t": 1.717
+      },
+      {
+        "label": "Search",
+        "t": 3.217
+      },
+      {
+        "label": "Filter by sector",
+        "t": 7.706
+      },
+      {
+        "label": "Filter by maturity",
+        "t": 12.363
+      },
+      {
+        "label": "Open a startup",
+        "t": 17.313
+      }
+    ]
+  },
+  "newsEvents": {
+    "file": "clips/newsEvents.mp4",
+    "duration": 22.6,
+    "marks": [
+      {
+        "label": "News feed",
+        "t": 2.177
+      },
+      {
+        "label": "Filter by category",
+        "t": 3.477
+      },
+      {
+        "label": "Read an article",
+        "t": 9.708
+      },
+      {
+        "label": "Events calendar",
+        "t": 16.395
+      },
+      {
+        "label": "Agenda view",
+        "t": 17.894
+      }
+    ]
+  },
+  "errors": {
+    "file": "clips/errors.mp4",
+    "duration": 20.266667,
+    "marks": [
+      {
+        "label": "Wrong password",
+        "t": 0.001
+      },
+      {
+        "label": "Register: 7-char password",
+        "t": 11.051
+      },
+      {
+        "label": "Clear message, no data lost",
+        "t": 21.356
+      }
+    ]
+  },
+  "investor": {
+    "file": "clips/investor.mp4",
+    "duration": 19.233333,
+    "marks": [
+      {
+        "label": "Marc logs in",
+        "t": 0
+      },
+      {
+        "label": "Contact the founder",
+        "t": 13.019
+      },
+      {
+        "label": "Write a message",
+        "t": 14.902
+      },
+      {
+        "label": "Conversation created",
+        "t": 20.447
+      }
+    ]
+  },
+  "founder": {
+    "file": "clips/founder.mp4",
+    "duration": 27.866667,
+    "marks": [
+      {
+        "label": "Lina logs in",
+        "t": 0
+      },
+      {
+        "label": "New message from Marc",
+        "t": 10.15
+      },
+      {
+        "label": "Lina replies",
+        "t": 13.355
+      },
+      {
+        "label": "My startups",
+        "t": 19.573
+      },
+      {
+        "label": "Update the profile",
+        "t": 22.979
+      },
+      {
+        "label": "Saved: everyone sees it",
+        "t": 28.983
+      }
+    ]
+  },
+  "admin": {
+    "file": "clips/admin.mp4",
+    "duration": 30,
+    "marks": [
+      {
+        "label": "Sofia logs in",
+        "t": 0
+      },
+      {
+        "label": "Admin dashboard",
+        "t": 9.841
+      },
+      {
+        "label": "Manage startups",
+        "t": 14.029
+      },
+      {
+        "label": "Manage events",
+        "t": 19.542
+      },
+      {
+        "label": "Manage users and roles",
+        "t": 22.709
+      },
+      {
+        "label": "Publish news",
+        "t": 27.435
+      }
+    ]
+  }
+}
