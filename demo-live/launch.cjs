@@ -101,8 +101,12 @@ async function openTab(ctx, w, first) {
 (async () => {
   console.log('Démo JEB Incubator — ' + WEB + '\n');
   await wakeApi();
-  const dir = path.join(os.tmpdir(), 'jeb-demo-profile');
-  fs.rmSync(dir, { recursive: true, force: true }); // session propre à chaque lancement
+  // Un profil Chrome neuf à chaque lancement : si une ancienne fenêtre de démo est encore ouverte,
+  // les deux ne se gênent pas (sinon Chrome refuse d'ouvrir les onglets).
+  for (const d of fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('jeb-demo-'))) {
+    try { if (!fs.existsSync(path.join(os.tmpdir(), d, 'SingletonLock'))) fs.rmSync(path.join(os.tmpdir(), d), { recursive: true, force: true }); } catch {}
+  }
+  const dir = path.join(os.tmpdir(), 'jeb-demo-' + Date.now());
   const ctx = await chromium.launchPersistentContext(dir, {
     channel: 'chrome', // Google Chrome installé (Windows, Mac ou Linux)
     headless: false,
@@ -112,8 +116,11 @@ async function openTab(ctx, w, first) {
   });
   const pages = [];
   for (const [i, w] of WINDOWS.entries()) {
-    try { pages.push(await openTab(ctx, w, i === 0 ? ctx.pages()[0] : null)); }
-    catch (e) { console.log('✗ ' + w.label + ' : ' + e.message.split('\n')[0]); }
+    let ok = false;
+    for (let attempt = 1; attempt <= 2 && !ok; attempt++) {
+      try { pages.push(await openTab(ctx, w, i === 0 && attempt === 1 ? ctx.pages()[0] : null)); ok = true; }
+      catch (e) { console.log((attempt === 1 ? '… nouvel essai ' : '✗ ') + w.label + ' : ' + e.message.split('\n')[0]); }
+    }
   }
   if (pages[0]) await pages[0].bringToFront();
   console.log('\nPrêt : une fenêtre, 4 onglets. Ctrl+1 Visiteur · Ctrl+2 Marc · Ctrl+3 Lina · Ctrl+4 Sofia.');
