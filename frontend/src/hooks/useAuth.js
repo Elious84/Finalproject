@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import httpService from '../services/httpService';
 
 export const useAuth = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -65,11 +66,16 @@ export const useAuth = () => {
     };
   }, []);
 
-  const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    setIsAuthenticated(false);
-    setUser(null);
+  const logout = async () => {
+    try {
+      if (localStorage.getItem('token')) await httpService.post('/api/logout');
+    } catch (error) {
+      if (error.status !== 401) console.warn('Could not confirm server logout.');
+    } finally {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.dispatchEvent(new StorageEvent('storage', { key: 'token' }));
+    }
   };
 
   return {

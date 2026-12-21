@@ -43,12 +43,13 @@ const Project = () => {
 
 		(async () => {
 			try {
-				const data = await getStartupById(startupId);
+				const data = await getStartupById(startupId, true);
 
 				// Map service data to UI expectations
 				const mapped = {
 					id: data.id ?? startupId,
 					jebId: data.jebId,
+					imported: data.imported,
 					name: data.name ?? "",
 					description: data.description ?? "",
 					created_at: data.createdAt ?? null,
@@ -332,7 +333,7 @@ const Project = () => {
 													{f?.linkedin && (
 														<a href={f.linkedin} target="_blank" rel="noreferrer" className="text-[#C174F2] hover:underline text-sm">LinkedIn</a>
 													)}
-													{f?.id && (
+													{project.imported === false && Number(f?.id) > 0 && (
 														<button
 															onClick={() => handleContactFounder(f)}
 															className="text-[#C174F2] hover:text-[#CB90F1] hover:underline text-sm transition-colors"

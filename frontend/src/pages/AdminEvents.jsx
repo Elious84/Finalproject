@@ -588,15 +588,10 @@ const AdminEvents = () => {
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex items-center justify-end space-y-2 flex-col">
                           <button onClick={() => handleEditEvent(e.id)} className="text-[#C174F2] hover:text-[#A85FD9]">Edit</button>
-                          <button 
-                            onClick={() => {
-                              console.log('Event data:', e);
-                              console.log('Event jeb_id:', e.jeb_id);
-                              console.log('Event id:', e.id);
-                              handleDeleteEvent(e.jeb_id || e.id);
-                            }} 
+                          <button
+                            onClick={() => handleDeleteEvent(e.jebId)}
                             className="text-red-600 hover:text-red-900"
-                            disabled={!e.jeb_id && !e.id}
+                            disabled={!e.jebId}
                           >
                             Delete
                           </button>

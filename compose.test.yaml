@@ -1,0 +1,92 @@
+# Independent of docker-compose.yml. No shared volumes, host ports or developer .env.
+x-database: &database
+  APP_ENV: testing
+  APP_DEBUG: "false"
+  DB_CONNECTION: pgsql
+  DB_HOST: db-test
+  DB_PORT: 5432
+  DB_DATABASE: jeb_test
+  DB_USERNAME: jeb
+  DB_PASSWORD: test
+  JEB_AUTO_SYNC: "false"
+
+services:
+  db-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: jeb
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: jeb_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "jeb", "-d", "jeb_test"]
+      interval: 1s
+      retries: 30
+
+  phpunit:
+    image: jeb-local-phpunit
+    build:
+      context: ./backend
+      target: coverage
+    environment:
+      <<: *database
+      BCRYPT_ROUNDS: 4
+    depends_on:
+      db-test:
+        condition: service_healthy
+    command: ["vendor/bin/phpunit"]
+
+  api:
+    image: jeb-local-api
+    build: ./backend
+    environment:
+      <<: *database
+      APP_URL: http://api:8000
+      MAIL_MAILER: smtp
+      MAIL_HOST: mail
+      MAIL_PORT: 1025
+      CACHE_STORE: database
+      SEED_DEMO_DATA: "true"
+      LOG_LEVEL: warning
+    depends_on:
+      db-test:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 2s
+      retries: 30
+
+  mail:
+    image: axllent/mailpit:v1.24
+
+  web:
+    image: jeb-local-web
+    build: ./frontend
+    environment:
+      VITE_API_BASE_URL: http://api:8000
+      __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: web
+
+  e2e:
+    image: jeb-local-e2e
+    build: ./backend/tests/E2E
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+      mail:
+        condition: service_started
+
+  k6:
+    image: grafana/k6:1.2.3
+    environment:
+      K6_NO_USAGE_REPORT: "true"
+    depends_on:
+      api:
+        condition: service_healthy
+    command: ["run", "--quiet", "-"]
+
+networks:
+  default:
+    internal: true

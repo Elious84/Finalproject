@@ -10,6 +10,9 @@ import { useAdminCheck } from '../hooks/useAdminCheck';
 import loadingSvg from '../assets/loading.svg'
 import { mockCurrentUser } from '../data/mockData'
 
+// Other founders may have published since this browser cached the homepage.
+const loadCatalog = () => getStartups({}, true);
+
 const ProjectsCatalog = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
@@ -31,20 +34,7 @@ const ProjectsCatalog = () => {
     loading: isLoading,
     error,
     refetch: refetchStartups
-  } = useCachedApi(
-    () => getStartups({}),
-    [], // Dependencies - empty means only fetch once
-    {
-      autoRefresh: true,      // Auto-refresh data
-      refreshInterval: 300000, // Refresh every 5 minutes
-      onSuccess: (data) => {
-        console.log(`Loaded ${data.length} startups`);
-      },
-      onError: (err) => {
-        console.error('Error loading startups:', err);
-      }
-    }
-  );
+  } = useCachedApi(loadCatalog, [], { autoRefresh: true, refreshInterval: 300000 });
 
   // Initialize current user
   useEffect(() => {
@@ -298,7 +288,7 @@ const ProjectsCatalog = () => {
                         <span className="text-gray-900 text-sm font-medium">
                           {typeof founder === 'string' ? founder : founder?.name}
                         </span>
-                        {typeof founder === 'object' && founder?.id && (
+                        {startup.imported === false && Number(founder?.id) > 0 && (
                           <button
                             onClick={() => handleContactFounder(founder)}
                             className="ml-2 text-xs text-[#C174F2] hover:text-[#CB90F1] hover:underline transition-colors"

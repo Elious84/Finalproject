@@ -547,7 +547,7 @@ const AdminNews = () => {
                     >
                       <option value="">Select a startup (optional)</option>
                       {startups.map(startup => (
-                        <option key={startup.jeb_id || startup.id} value={startup.jeb_id || startup.id}>
+                        <option key={startup.jebId} value={startup.jebId}>
                           {startup.name}
                         </option>
                       ))}

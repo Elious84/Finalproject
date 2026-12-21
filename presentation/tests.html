@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEB Incubator · Test results</title>
+<style>
+:root {--ink:#202e3d; --muted:#667083; --line:#e2e4ed; --plum:#6841b7; --green:#087451; --mint:#dcf6eb; --mono:ui-monospace,"DejaVu Sans Mono",monospace; color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;display:grid;grid-template-columns:clamp(220px,19vw,286px) minmax(0,1fr);min-height:100vh;color:var(--ink);background:#f6f6fb}
+h1,h2,p,ul{margin:0}button,a{font:inherit;cursor:pointer;color:inherit}button{background:none;border:0;padding:0}
+button:disabled{cursor:default;opacity:.55}button:focus-visible,a:focus-visible{outline:3px solid #d99932;outline-offset:3px}
+aside{background:#20243a;color:#e7e7f7;padding:clamp(17px,3.2vh,36px) 16px;display:flex;flex-direction:column;gap:clamp(20px,4vh,46px)}
+.brand{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:680;padding-left:10px;letter-spacing:-.5px}
+.mark{display:grid;place-items:center;background:#d3c0ff;color:#2e244f;width:42px;height:42px;border-radius:13px 13px 13px 2px;font-weight:900;font-size:17px;letter-spacing:-1px}
+.eyebrow,nav h2,th,.meta{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:1.2px}
+nav h2{font-size:11px;color:#aaafce;margin:clamp(16px,3vh,32px) 12px 7px}
+nav h2:first-child{margin-top:0}nav a{text-decoration:none;display:flex;align-items:center;padding:10px 12px;gap:11px;border-radius:9px;font-weight:550;font-size:clamp(14px,1.13vw,17px);min-height:clamp(38px,5.6vh,55px)}
+nav a b{font:500 12px var(--mono);color:#a6acce}nav a:hover{background:#303653}
+nav a[aria-current]{background:#e2d7ff;color:#372568;font-weight:720}nav a[aria-current] b{color:#6841b7}
+.env{margin:auto 8px 0;padding:18px 4px 0;border-top:1px solid #404660;color:#b7bbd5;font-size:13px}
+.env strong{display:block;font-weight:600;color:#f5f4ff;font-size:14px;margin-bottom:5px}
+main{padding:clamp(22px,4.5vh,50px) clamp(20px,4vw,72px) 20px;max-width:1530px;width:100%;margin:auto;min-width:0;display:flex;flex-direction:column;min-height:100vh;gap:clamp(14px,2.5vh,28px)}
+header,.actions,footer,.spread{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.eyebrow{color:var(--plum)}h1{font-size:clamp(30px,3.2vw,53px);line-height:1.15;letter-spacing:-.045em;margin:6px 0}
+#intro{font-size:clamp(15px,1.25vw,21px);color:#535f76}
+.primary{color:#fff;background:#623bb1;display:flex;gap:12px;align-items:center;padding:14px 22px;border-radius:11px;font-weight:660;white-space:nowrap;box-shadow:0 3px 6px #48358218}
+.primary:hover{background:#4f2c93}
+.primary:not(:disabled)::before{content:"";border:6px solid transparent;border-left:10px solid currentColor;margin-right:-6px}
+.tick::before{content:"";width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+#next::after,#prev::before{content:"";display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;margin:0 2px 1px 8px;transform:rotate(45deg)}
+#prev::before{transform:rotate(-135deg);margin:0 0 1px 2px}
+.summary,.panel,dialog{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 11px #1c255204}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:clamp(14px,2.6vh,30px) 0}
+.stat{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 clamp(15px,2.2vw,38px)}
+.stat+.stat{border-left:1px solid var(--line)}.stat small{font-weight:550;font-size:clamp(13px,1.04vw,17px);color:var(--muted)}
+.stat strong{font-size:clamp(23px,2.5vw,43px);font-weight:710;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1.15}
+.stat:first-child strong{color:var(--green)}.stat strong span{font-size:.7em;font-weight:540;color:var(--muted);letter-spacing:-.03em}
+#content{display:flex;flex-direction:column;gap:inherit;flex:1}
+.panel{overflow:hidden}.spread{padding:14px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel h2,dialog h2{font-size:clamp(17px,1.32vw,22px);font-weight:680;letter-spacing:-.02em}
+.status,.mode{display:inline-flex;align-items:center;gap:7px;color:var(--green);font-size:14px;font-weight:680}
+.tick{background:var(--mint);color:var(--green);display:inline-grid;place-items:center;min-width:22px;width:22px;height:22px;border-radius:50%;font:790 14px system-ui}
+.mode{background:#eee9fa;color:var(--plum);border-radius:8px;padding:8px 12px;font-size:13px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(14px,1.18vw,19px)}
+th,td{padding:clamp(9px,1.5vh,17px) clamp(13px,1.65vw,26px);border-bottom:1px solid #eaeaf1}
+th{font-size:11px;padding-block:10px;background:#fafafe;color:var(--muted)}td:first-child{font-weight:600}
+td:last-child,th:last-child{text-align:right}tr:last-child td{border-bottom:none}
+tr:hover td{background:#faf9ff}
+code,.method,.code{font:500 .9em var(--mono)}.method,.code{display:inline-block;padding:4px 8px;border-radius:6px;background:#f0eafa;color:#594092;font-size:.85em;font-weight:700;min-width:3.8em;text-align:center}
+.get{background:#e5f1ff;color:#245d99}.code{color:var(--green);background:var(--mint);min-width:3em}
+code{white-space:nowrap}.method{margin-right:12px}.note{color:#535f76;font-size:clamp(14px,1.08vw,18px);padding:0 3px}
+.meter{padding:clamp(13px,2.6vh,28px) 24px}.meter+.meter{border-top:1px solid var(--line)}
+.meter b{font-size:1.1em}.meter p{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.track{height:13px;background:#ebeaf4;border-radius:7px;position:relative;margin:14px 0 12px}
+.fill{height:100%;background:#14966e;border-radius:7px;min-width:3px}
+.goal{position:absolute;top:-6px;height:25px;width:3px;background:#5e507e}
+.scale{font-size:.88em;color:var(--muted)}
+.flow{display:grid;grid-template-columns:auto 1fr;gap:15px;align-items:start;padding:clamp(15px,2.7vh,30px) 23px}
+.flow+.flow{border-top:1px solid var(--line)}.flow strong{font-size:clamp(16px,1.35vw,22px)}
+.flow p{color:#596379;margin-top:5px}.flow .tick{margin-top:2px}
+footer{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;font-size:14px;flex-wrap:wrap;color:var(--muted)}
+#source{display:flex;flex-direction:column;gap:4px;font-size:13px}#source code{color:var(--ink);font-size:14px}
+.actions{gap:8px}
+.secondary{background:white;border:1px solid #d9d9e7;border-radius:8px;padding:8px 13px;color:#3a435d;font-weight:630}
+.secondary:hover:not(:disabled){background:#f2edff;border-color:#ab95df}
+#details{color:#62419e;border-color:transparent;background:none}
+dialog{width:min(780px,94%);padding:0;color:var(--ink);max-height:82vh}dialog::backdrop{background:#1516297a}
+dialog .spread{position:sticky;top:0;background:white}
+ol{margin:0;padding:6px 20px 18px 52px}li{padding:9px 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+li::marker{font:500 13px var(--mono);color:var(--muted)}
+.load{display:grid;align-content:center;justify-items:center;gap:13px;text-align:center;min-height:310px;padding:24px;margin-block:auto}
+.load p{color:var(--muted)}.failed{color:#9d2b48}.spinner{border:4px solid #ede6ff;border-top-color:var(--plum);border-radius:50%;height:38px;width:38px}
+@media (prefers-reduced-motion:no-preference){.spinner{animation:rotate .8s linear infinite}@keyframes rotate{to{transform:rotate(360deg)}}}
+@media(max-height:790px){main{padding-top:20px;gap:14px}aside{padding-top:20px;gap:20px}.summary{padding-block:14px}.spread{padding-block:10px}th,td{padding-block:8px}footer{padding-top:10px}}
+@media(max-height:950px){.meter{padding-block:11px}.track{margin-block:10px}}
+@media(min-width:841px) and (max-height:700px){
+  main{padding-block:14px;gap:10px}aside{gap:16px;padding-block:16px}.env{padding-top:10px}
+  .summary{padding-block:10px}.spread{padding-block:8px}th,td{padding-block:6px}.flow{padding-block:12px}
+  .meter{padding-block:7px}.track{margin-block:8px}nav a{padding-block:8px;min-height:34px}
+  h1{font-size:33px}nav h2{margin-top:12px}
+}
+@media(max-width:1000px){main{padding-inline:20px}nav a{padding:10px 8px}aside{padding-inline:10px}th,td{padding-inline:12px}.primary{padding:12px 15px}}
+@media(max-width:840px){body{display:block}aside{padding:12px;gap:14px}.env,nav h2{display:none}.brand{font-size:16px}.mark{width:34px;height:34px}
+nav{display:flex;gap:6px;overflow:auto;white-space:nowrap}nav a{min-height:34px;padding:7px 10px}main{min-height:auto}header{flex-wrap:wrap}.stat{padding:0 10px}.stat strong{font-size:22px}.actions{flex-wrap:wrap}#intro{font-size:15px}footer{gap:15px}}
+@media(max-width:540px){.summary{grid-template-columns:1fr;padding-block:0}.stat{padding:12px 15px;flex-direction:row;justify-content:space-between;align-items:center}.stat+.stat{border-top:1px solid var(--line);border-left:none}.stat small{order:-1}.primary{width:100%;justify-content:center}main{padding:18px 12px}td{min-width:120px}td:last-child{min-width:60px}.spread{padding-inline:15px}.flow{padding:15px;gap:10px}.meter{padding:14px}.flow strong{font-size:16px}.flow p{font-size:14px}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><span class="mark">JEB</span>Incubator</div>
+  <nav aria-label="Test suites"></nav>
+  <div class="env"><strong>Local test environment</strong>Laravel 12 · PostgreSQL 16<br>Docker Compose</div>
+</aside>
+<main>
+  <header>
+    <div><div id="position" class="eyebrow"></div><h1></h1><p id="intro"></p></div>
+    <div id="control"></div>
+  </header>
+  <div id="content" aria-live="polite"></div>
+  <footer>
+    <div id="source"></div>
+    <div class="actions">
+      <button id="details" class="secondary">View tests</button>
+      <button id="prev" class="secondary" title="Previous section (←)" aria-label="Previous section"></button>
+      <button id="next" class="secondary" title="Next section (→)">Next</button>
+    </div>
+  </footer>
+</main>
+<dialog><div class="spread"><h2 id="dialogTitle"></h2><button id="close" class="secondary">Close ×</button></div><ol></ol></dialog>
+<script id="results" type="application/json">{
+  "endpoints": {
+    "assertions": 44,
+    "count": 20,
+    "rows": [
+      "Http contract with data set \"GET /up | 200 | Laravel health check\"",
+      "Http contract with data set \"GET /api/jeb/startups | 200 | Empty collection\"",
+      "Http contract with data set \"GET /api/jeb/news | 200 | Empty collection\"",
+      "Http contract with data set \"GET /api/jeb/events | 200 | Empty collection\"",
+      "Http contract with data set \"GET /api/jeb/investors | 200 | Empty collection\"",
+      "Http contract with data set \"GET /api/jeb/partners | 200 | Empty collection\"",
+      "Http contract with data set \"GET /api/jeb/users | 200 | Empty collection\"",
+      "Http contract with data set \"GET /api/user | 401 | Missing token\"",
+      "Http contract with data set \"GET /api/jeb/direct-messages | 401 | Missing token\"",
+      "Http contract with data set \"GET /api/jeb/direct-messages/1/messages | 401 | Missing token\"",
+      "Http contract with data set \"POST /api/login | 422 | Missing email\"",
+      "Http contract with data set \"POST /api/forgot-password | 422 | Missing email\"",
+      "Http contract with data set \"POST /api/email/resend-verification | 422 | Missing email\"",
+      "Http contract with data set \"POST /api/reset-password | 422 | Missing email\"",
+      "Http contract with data set \"POST /api/contact | 422 | Missing email\"",
+      "Http contract with data set \"POST /api/jeb/startups | 422 | Missing name\"",
+      "Http contract with data set \"POST /api/jeb/startups | 422 | Missing email\"",
+      "Http contract with data set \"POST /api/jeb/startups | 422 | Missing sector\"",
+      "Http contract with data set \"POST /api/jeb/startups | 422 | Missing maturity\"",
+      "Http contract with data set \"GET /api/unknown | 404 | Unknown endpoint\""
+    ],
+    "time": "2026-12-21T08:37:05+08:00"
+  },
+  "security": {
+    "assertions": 214,
+    "count": 73,
+    "rows": [
+      "Guest cannot read inbox or messages",
+      "Participant can read and reply with separate unread counters",
+      "Only the same pair can reuse a thread or see its preview",
+      "Non participant cannot access or modify a thread with data set \"read history\"",
+      "Non participant cannot access or modify a thread with data set \"send message\"",
+      "Non participant cannot access or modify a thread with data set \"mark as read\"",
+      "Unknown thread is distinct from an empty conversation",
+      "Writes to an unknown thread return not found",
+      "Founder cannot publish for another account in either format",
+      "Account identity is resolved on the server",
+      "Admin must provide a single unambiguous format with existing accounts",
+      "Admin can assign cofounders and a put cannot transfer ownership",
+      "Similar ids and external jeb ids do not identify a local owner",
+      "Admin has no override for other users private messages",
+      "Every api write has an explicit access requirement",
+      "Member writes require a token with data set \"POST logout\"",
+      "Member writes require a token with data set \"PUT user/profile\"",
+      "Member writes require a token with data set \"POST user/avatar\"",
+      "Member writes require a token with data set \"DELETE user/avatar\"",
+      "Member writes require a token with data set \"PUT user/password\"",
+      "Member writes require a token with data set \"POST email/verification-notification\"",
+      "Member writes require a token with data set \"POST email/verify\"",
+      "Member writes require a token with data set \"POST jeb/direct-messages\"",
+      "Member writes require a token with data set \"POST jeb/direct-messages/{directMessageId}/messages\"",
+      "Member writes require a token with data set \"POST jeb/direct-messages/{directMessageId}/read\"",
+      "Authorized content write with data set \"admin POST jeb/startups\"",
+      "Authorized content write with data set \"founder (owner) POST jeb/startups\"",
+      "Authorized content write with data set \"admin PUT jeb/startups/{startupId}\"",
+      "Authorized content write with data set \"founder (owner) PUT jeb/startups/{startupId}\"",
+      "Authorized content write with data set \"admin DELETE jeb/startups/{startupId}\"",
+      "Authorized content write with data set \"admin POST jeb/news\"",
+      "Authorized content write with data set \"admin POST jeb/news/{newsId}\"",
+      "Authorized content write with data set \"admin DELETE jeb/news/{newsId}\"",
+      "Authorized content write with data set \"admin POST jeb/events\"",
+      "Authorized content write with data set \"admin POST jeb/events/{eventId}\"",
+      "Authorized content write with data set \"admin DELETE jeb/events/{eventId}\"",
+      "Authorized content write with data set \"admin POST jeb/users/{userId}\"",
+      "Authorized content write with data set \"admin POST jeb/images/download/founders/{startupId}/{founderId}\"",
+      "Authorized content write with data set \"admin POST jeb/images/download/investors/{investorId}\"",
+      "Authorized content write with data set \"admin POST jeb/images/download/news/{newsId}\"",
+      "Authorized content write with data set \"admin POST jeb/images/download/events/{eventId}\"",
+      "Authorized content write with data set \"admin POST jeb/images/download/users/{userId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/startups\"",
+      "Unauthorized content write is rejected with data set \"investor POST jeb/startups\"",
+      "Unauthorized content write is rejected with data set \"guest PUT jeb/startups/{startupId}\"",
+      "Unauthorized content write is rejected with data set \"investor PUT jeb/startups/{startupId}\"",
+      "Unauthorized content write is rejected with data set \"guest DELETE jeb/startups/{startupId}\"",
+      "Unauthorized content write is rejected with data set \"founder DELETE jeb/startups/{startupId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/news\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/news\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/news/{newsId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/news/{newsId}\"",
+      "Unauthorized content write is rejected with data set \"guest DELETE jeb/news/{newsId}\"",
+      "Unauthorized content write is rejected with data set \"founder DELETE jeb/news/{newsId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/events\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/events\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/events/{eventId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/events/{eventId}\"",
+      "Unauthorized content write is rejected with data set \"guest DELETE jeb/events/{eventId}\"",
+      "Unauthorized content write is rejected with data set \"founder DELETE jeb/events/{eventId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/users/{userId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/users/{userId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/images/download/founders/{startupId}/{founderId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/images/download/founders/{startupId}/{founderId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/images/download/investors/{investorId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/images/download/investors/{investorId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/images/download/news/{newsId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/images/download/news/{newsId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/images/download/events/{eventId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/images/download/events/{eventId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/images/download/users/{userId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/images/download/users/{userId}\"",
+      "Unauthorized content write is rejected with data set \"other founder PUT jeb/startups\""
+    ],
+    "time": "2026-12-21T08:37:10+08:00"
+  },
+  "domains": {
+    "assertions": 130,
+    "count": 24,
+    "rows": [
+      "Participant can read and reply with separate unread counters",
+      "Non participant cannot access or modify a thread with data set \"read history\"",
+      "Unknown thread is distinct from an empty conversation",
+      "Accepted values create the expected account with data set \"role founder\"",
+      "Accepted values create the expected account with data set \"role investor\"",
+      "Accepted values create the expected account with data set \"password 8\"",
+      "Accepted values create the expected account with data set \"password 9\"",
+      "Accepted values create the expected account with data set \"name 254\"",
+      "Accepted values create the expected account with data set \"name 255\"",
+      "Accepted values create the expected account with data set \"valid new email\"",
+      "Invalid values do not create an account with data set \"password 7\"",
+      "Invalid values do not create an account with data set \"confirmation differs\"",
+      "Invalid values do not create an account with data set \"name 256\"",
+      "Invalid values do not create an account with data set \"empty name\"",
+      "Invalid values do not create an account with data set \"missing @\"",
+      "Only founders and investors can self register with data set \"admin\"",
+      "Only founders and investors can self register with data set \"empty role\"",
+      "Only founders and investors can self register with data set \"xyz\"",
+      "An existing password blocks a second registration",
+      "An imported admin cannot be claimed through public registration",
+      "An imported account without a password is completed in place",
+      "Authorized content write with data set \"admin DELETE jeb/startups/{startupId}\"",
+      "Unauthorized content write is rejected with data set \"guest DELETE jeb/startups/{startupId}\"",
+      "Unauthorized content write is rejected with data set \"founder DELETE jeb/startups/{startupId}\""
+    ],
+    "time": "2026-12-21T08:37:14+08:00"
+  },
+  "pbt": {
+    "assertions": 703,
+    "count": 3,
+    "rows": [
+      "Reordering parameters preserves the key but changing a positive limit does not",
+      "Explicit zero is distinct from an omitted limit",
+      "Generated sector and maturity filters return exactly the matching startups"
+    ],
+    "time": "2026-12-21T08:37:17+08:00"
+  },
+  "integration": {
+    "assertions": 269,
+    "count": 39,
+    "rows": [
+      "Profile changes are scoped to the current account",
+      "Only the current password can authorize a change",
+      "Avatar validation upload and removal",
+      "Registration email verification login and logout with a real token",
+      "A wrong password does not issue a token",
+      "Password reset link can be used once and changes login credentials",
+      "Contact form validates the message before sending both emails",
+      "Public preview and admin import preserve the bytes with data set \"founder\"",
+      "Public preview and admin import preserve the bytes with data set \"investor\"",
+      "Public preview and admin import preserve the bytes with data set \"news\"",
+      "Public preview and admin import preserve the bytes with data set \"event\"",
+      "Public preview and admin import preserve the bytes with data set \"user\"",
+      "Missing upstream image is not saved with data set \"founder\"",
+      "Missing upstream image is not saved with data set \"investor\"",
+      "Missing upstream image is not saved with data set \"news\"",
+      "Missing upstream image is not saved with data set \"event\"",
+      "Missing upstream image is not saved with data set \"user\"",
+      "Missing api configuration fails without contacting jeb",
+      "User registered mail can be sent",
+      "Reset password mail can be sent",
+      "User registered mail has correct content",
+      "Reset password mail has correct content",
+      "Public list and detail agree and missing records return 404 with data set \"startups\"",
+      "Public list and detail agree and missing records return 404 with data set \"investors\"",
+      "Public list and detail agree and missing records return 404 with data set \"partners\"",
+      "Public list and detail agree and missing records return 404 with data set \"news\"",
+      "Public list and detail agree and missing records return 404 with data set \"events\"",
+      "Public list and detail agree and missing records return 404 with data set \"users\"",
+      "Rerunning demo seed does not duplicate startups or overwrite an edit",
+      "Jeb client distinguishes records from upstream failures with data set \"startups\"",
+      "Jeb client distinguishes records from upstream failures with data set \"investors\"",
+      "Jeb client distinguishes records from upstream failures with data set \"partners\"",
+      "Jeb client distinguishes records from upstream failures with data set \"news\"",
+      "Jeb client distinguishes records from upstream failures with data set \"events\"",
+      "Jeb client distinguishes records from upstream failures with data set \"users\"",
+      "Forgetting the default catalog keeps filtered results and news intact",
+      "Only successful uploads update the corresponding records",
+      "An unconfigured storage service does not attempt an upload",
+      "Png bytes are sent unchanged to the bucket"
+    ],
+    "time": "2026-12-21T08:37:21+08:00"
+  },
+  "coverage": {
+    "assertions": 1370,
+    "percent": "72.15%",
+    "controllers": "72.79%",
+    "services": "69.67%",
+    "count": 162,
+    "rows": [
+      "Profile changes are scoped to the current account",
+      "Only the current password can authorize a change",
+      "Avatar validation upload and removal",
+      "Registration email verification login and logout with a real token",
+      "A wrong password does not issue a token",
+      "Password reset link can be used once and changes login credentials",
+      "A blank sector is equivalent to no sector filter with data set \"missing value\"",
+      "A blank sector is equivalent to no sector filter with data set \"blank text\"",
+      "A blank sector is equivalent to no sector filter with data set \"empty selection\"",
+      "The same filter on different resources uses separate keys",
+      "Reordering parameters preserves the key but changing a positive limit does not",
+      "Explicit zero is distinct from an omitted limit",
+      "Generated sector and maturity filters return exactly the matching startups",
+      "Database cache avoids rereading startups until the ten minute ttl",
+      "A new profile is visible immediately even when the catalog was already opened",
+      "The founder can retrieve the published profile from their own list",
+      "Edits and deletion refresh all catalog pages without flushing other data",
+      "Contact form validates the message before sending both emails",
+      "Http contract with data set \"GET /up | 200 | Laravel health check\"",
+      "Http contract with data set \"GET /api/jeb/startups | 200 | Empty collection\"",
+      "Http contract with data set \"GET /api/jeb/news | 200 | Empty collection\"",
+      "Http contract with data set \"GET /api/jeb/events | 200 | Empty collection\"",
+      "Http contract with data set \"GET /api/jeb/investors | 200 | Empty collection\"",
+      "Http contract with data set \"GET /api/jeb/partners | 200 | Empty collection\"",
+      "Http contract with data set \"GET /api/jeb/users | 200 | Empty collection\"",
+      "Http contract with data set \"GET /api/user | 401 | Missing token\"",
+      "Http contract with data set \"GET /api/jeb/direct-messages | 401 | Missing token\"",
+      "Http contract with data set \"GET /api/jeb/direct-messages/1/messages | 401 | Missing token\"",
+      "Http contract with data set \"POST /api/login | 422 | Missing email\"",
+      "Http contract with data set \"POST /api/forgot-password | 422 | Missing email\"",
+      "Http contract with data set \"POST /api/email/resend-verification | 422 | Missing email\"",
+      "Http contract with data set \"POST /api/reset-password | 422 | Missing email\"",
+      "Http contract with data set \"POST /api/contact | 422 | Missing email\"",
+      "Http contract with data set \"POST /api/jeb/startups | 422 | Missing name\"",
+      "Http contract with data set \"POST /api/jeb/startups | 422 | Missing email\"",
+      "Http contract with data set \"POST /api/jeb/startups | 422 | Missing sector\"",
+      "Http contract with data set \"POST /api/jeb/startups | 422 | Missing maturity\"",
+      "Http contract with data set \"GET /api/unknown | 404 | Unknown endpoint\"",
+      "The application returns a successful response",
+      "Public preview and admin import preserve the bytes with data set \"founder\"",
+      "Public preview and admin import preserve the bytes with data set \"investor\"",
+      "Public preview and admin import preserve the bytes with data set \"news\"",
+      "Public preview and admin import preserve the bytes with data set \"event\"",
+      "Public preview and admin import preserve the bytes with data set \"user\"",
+      "Missing upstream image is not saved with data set \"founder\"",
+      "Missing upstream image is not saved with data set \"investor\"",
+      "Missing upstream image is not saved with data set \"news\"",
+      "Missing upstream image is not saved with data set \"event\"",
+      "Missing upstream image is not saved with data set \"user\"",
+      "Missing api configuration fails without contacting jeb",
+      "User registered mail can be sent",
+      "Reset password mail can be sent",
+      "User registered mail has correct content",
+      "Reset password mail has correct content",
+      "Guest cannot read inbox or messages",
+      "Participant can read and reply with separate unread counters",
+      "Only the same pair can reuse a thread or see its preview",
+      "Non participant cannot access or modify a thread with data set \"read history\"",
+      "Non participant cannot access or modify a thread with data set \"send message\"",
+      "Non participant cannot access or modify a thread with data set \"mark as read\"",
+      "Unknown thread is distinct from an empty conversation",
+      "Writes to an unknown thread return not found",
+      "Founder cannot publish for another account in either format",
+      "Account identity is resolved on the server",
+      "Admin must provide a single unambiguous format with existing accounts",
+      "Admin can assign cofounders and a put cannot transfer ownership",
+      "Similar ids and external jeb ids do not identify a local owner",
+      "Admin has no override for other users private messages",
+      "Public list and detail agree and missing records return 404 with data set \"startups\"",
+      "Public list and detail agree and missing records return 404 with data set \"investors\"",
+      "Public list and detail agree and missing records return 404 with data set \"partners\"",
+      "Public list and detail agree and missing records return 404 with data set \"news\"",
+      "Public list and detail agree and missing records return 404 with data set \"events\"",
+      "Public list and detail agree and missing records return 404 with data set \"users\"",
+      "Rerunning demo seed does not duplicate startups or overwrite an edit",
+      "Accepted values create the expected account with data set \"role founder\"",
+      "Accepted values create the expected account with data set \"role investor\"",
+      "Accepted values create the expected account with data set \"password 8\"",
+      "Accepted values create the expected account with data set \"password 9\"",
+      "Accepted values create the expected account with data set \"name 254\"",
+      "Accepted values create the expected account with data set \"name 255\"",
+      "Accepted values create the expected account with data set \"valid new email\"",
+      "Invalid values do not create an account with data set \"password 7\"",
+      "Invalid values do not create an account with data set \"confirmation differs\"",
+      "Invalid values do not create an account with data set \"name 256\"",
+      "Invalid values do not create an account with data set \"empty name\"",
+      "Invalid values do not create an account with data set \"missing @\"",
+      "Only founders and investors can self register with data set \"admin\"",
+      "Only founders and investors can self register with data set \"empty role\"",
+      "Only founders and investors can self register with data set \"xyz\"",
+      "An existing password blocks a second registration",
+      "An imported admin cannot be claimed through public registration",
+      "An imported account without a password is completed in place",
+      "Jeb client distinguishes records from upstream failures with data set \"startups\"",
+      "Jeb client distinguishes records from upstream failures with data set \"investors\"",
+      "Jeb client distinguishes records from upstream failures with data set \"partners\"",
+      "Jeb client distinguishes records from upstream failures with data set \"news\"",
+      "Jeb client distinguishes records from upstream failures with data set \"events\"",
+      "Jeb client distinguishes records from upstream failures with data set \"users\"",
+      "Forgetting the default catalog keeps filtered results and news intact",
+      "Only successful uploads update the corresponding records",
+      "An unconfigured storage service does not attempt an upload",
+      "Png bytes are sent unchanged to the bucket",
+      "Every api write has an explicit access requirement",
+      "Member writes require a token with data set \"POST logout\"",
+      "Member writes require a token with data set \"PUT user/profile\"",
+      "Member writes require a token with data set \"POST user/avatar\"",
+      "Member writes require a token with data set \"DELETE user/avatar\"",
+      "Member writes require a token with data set \"PUT user/password\"",
+      "Member writes require a token with data set \"POST email/verification-notification\"",
+      "Member writes require a token with data set \"POST email/verify\"",
+      "Member writes require a token with data set \"POST jeb/direct-messages\"",
+      "Member writes require a token with data set \"POST jeb/direct-messages/{directMessageId}/messages\"",
+      "Member writes require a token with data set \"POST jeb/direct-messages/{directMessageId}/read\"",
+      "Authorized content write with data set \"admin POST jeb/startups\"",
+      "Authorized content write with data set \"founder (owner) POST jeb/startups\"",
+      "Authorized content write with data set \"admin PUT jeb/startups/{startupId}\"",
+      "Authorized content write with data set \"founder (owner) PUT jeb/startups/{startupId}\"",
+      "Authorized content write with data set \"admin DELETE jeb/startups/{startupId}\"",
+      "Authorized content write with data set \"admin POST jeb/news\"",
+      "Authorized content write with data set \"admin POST jeb/news/{newsId}\"",
+      "Authorized content write with data set \"admin DELETE jeb/news/{newsId}\"",
+      "Authorized content write with data set \"admin POST jeb/events\"",
+      "Authorized content write with data set \"admin POST jeb/events/{eventId}\"",
+      "Authorized content write with data set \"admin DELETE jeb/events/{eventId}\"",
+      "Authorized content write with data set \"admin POST jeb/users/{userId}\"",
+      "Authorized content write with data set \"admin POST jeb/images/download/founders/{startupId}/{founderId}\"",
+      "Authorized content write with data set \"admin POST jeb/images/download/investors/{investorId}\"",
+      "Authorized content write with data set \"admin POST jeb/images/download/news/{newsId}\"",
+      "Authorized content write with data set \"admin POST jeb/images/download/events/{eventId}\"",
+      "Authorized content write with data set \"admin POST jeb/images/download/users/{userId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/startups\"",
+      "Unauthorized content write is rejected with data set \"investor POST jeb/startups\"",
+      "Unauthorized content write is rejected with data set \"guest PUT jeb/startups/{startupId}\"",
+      "Unauthorized content write is rejected with data set \"investor PUT jeb/startups/{startupId}\"",
+      "Unauthorized content write is rejected with data set \"guest DELETE jeb/startups/{startupId}\"",
+      "Unauthorized content write is rejected with data set \"founder DELETE jeb/startups/{startupId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/news\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/news\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/news/{newsId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/news/{newsId}\"",
+      "Unauthorized content write is rejected with data set \"guest DELETE jeb/news/{newsId}\"",
+      "Unauthorized content write is rejected with data set \"founder DELETE jeb/news/{newsId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/events\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/events\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/events/{eventId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/events/{eventId}\"",
+      "Unauthorized content write is rejected with data set \"guest DELETE jeb/events/{eventId}\"",
+      "Unauthorized content write is rejected with data set \"founder DELETE jeb/events/{eventId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/users/{userId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/users/{userId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/images/download/founders/{startupId}/{founderId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/images/download/founders/{startupId}/{founderId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/images/download/investors/{investorId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/images/download/investors/{investorId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/images/download/news/{newsId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/images/download/news/{newsId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/images/download/events/{eventId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/images/download/events/{eventId}\"",
+      "Unauthorized content write is rejected with data set \"guest POST jeb/images/download/users/{userId}\"",
+      "Unauthorized content write is rejected with data set \"founder POST jeb/images/download/users/{userId}\"",
+      "Unauthorized content write is rejected with data set \"other founder PUT jeb/startups\""
+    ],
+    "time": "2026-12-21T08:37:29+08:00"
+  },
+  "e2e": {
+    "count": 3,
+    "rows": [
+      "API | publish, find by sector and stage, contact the founder, read, reply and log out",
+      "Chromium | investor filters the demo catalog and is redirected away from /admin",
+      "Chromium | founder signs in, publishes a startup, edits it and reopens the catalog"
+    ],
+    "time": "2026-12-21T08:37:45+08:00"
+  },
+  "startup": {
+    "stack": "9.16",
+    "health": "1.34",
+    "time": "2026-12-21T08:38:10+08:00"
+  },
+  "performance": {
+    "p95": "26.05ms",
+    "requests": 2369,
+    "success": "100.00%",
+    "time": "2026-12-21T08:40:18+08:00"
+  }
+}</script>
+<script>
+const suites = {
+  endpoints: ['07', 'Endpoints', 'API endpoints', 'What should the API return for each request?'],
+  security: ['08', 'Access control', 'Access control', 'Who can publish a startup, edit a profile or open a conversation?'],
+  performance: ['08', 'Performance', 'Catalog response time', '20 virtual users request the same warm catalog for two minutes.'],
+  coverage: ['08', 'Coverage', 'Backend coverage', 'How much of the controller and service code did the full PHPUnit suite execute?'],
+  startup: ['08', 'Startup time', 'Local startup time', 'How quickly can we open the catalog and restart the API on this machine?'],
+  domains: ['17', 'Input domains', 'Input domains', 'Equivalence partitions and boundary values turn each rule into concrete examples.'],
+  pbt: ['18', 'Properties', 'Property-based tests', 'We generate inputs and check the same rule for every example.'],
+  integration: ['18', 'Integration', 'Integration tests', 'Laravel handles requests against an isolated PostgreSQL database.'],
+  e2e: ['18', 'End to end', 'End-to-end journeys', 'Playwright follows a founder and an investor through the running application.']
+};
+const keys = Object.keys(suites);
+const select = selector => document.querySelector(selector);
+const recorded = JSON.parse(select('#results').textContent);
+const live = document.body.dataset.live === 'true';
+const runs = {};
+let running;
+const current = () => keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : keys[0];
+const number = n => n.toLocaleString('en-US');
+const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const tick = '<span class="tick" aria-label="Passed"></span>';
+const stat = (value, name) => `<div class="stat"><strong>${value}</strong><small>${name}</small></div>`;
+const summary = (...items) => `<div class="summary">${items.map(item => stat(...item)).join('')}</div>`;
+const panel = (title, content, message = 'All passed') => `<section class="panel">
+  <div class="spread"><h2>${title}</h2><span class="status">${tick}${message}</span></div>${content}</section>`;
+const note = text => `<p class="note">${text}</p>`;
+const table = (headings, rows) => `<div class="scroll"><table>
+  <thead><tr>${headings.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const flows = rows => rows.map(([title, text]) => `<div class="flow">${tick}<div><strong>${title}</strong><p>${text}</p></div></div>`).join('');
+const code = value => `<span class="code">${value}</span>`;
+function meter(title, label, fraction, target, goal, end) {
+  return `<div class="meter"><p><strong>${title}</strong><b>${label}</b></p>
+    <div class="track"><div class="fill" style="width:${Math.min(100, fraction*100)}%"></div>
+    <span class="goal" style="left:${target*100}%"></span></div>
+    <p class="scale"><span>0</span><span>${goal}</span><span>${end}</span></p></div>`;
+}
+function resultsFor(key, s) {
+  const passed = [`${s.count}<span> / ${s.count}</span>`, 'Tests passed'];
+  const assertions = s.assertions && [number(s.assertions), 'Assertions'];
+  switch (key) {
+    case 'endpoints': {
+      const cases = s.rows.map(name => name.split('"')[1].split(' | '));
+      const sample = [0,1,7,10,15,19].map(i => {
+        const [request, status, reason] = cases[i];
+        const [method, url] = request.split(' ');
+        return [`<span class="method ${method === 'GET' ? 'get' : ''}">${method}</span><code>${escapeText(url)}</code>`,
+          escapeText(reason), code(status)];
+      });
+      return summary(passed, assertions, [new Set(cases.map(c => c[1])).size, 'HTTP status codes']) +
+        panel('Sample requests', table(['Endpoint', 'Scenario', 'Response'], sample)) +
+        note('A 401, 404 or 422 is a pass when the API rejects the request for the expected reason.');
+    }
+    case 'security': {
+      const guest = s.rows.filter(row => row.startsWith('Member writes') || row.includes('with data set "guest ')).length;
+      return summary(passed, assertions, [guest, 'Writes blocked without a token']) +
+        panel('Access rules', table(['Action', 'Caller', 'Response'], [
+          ['Publish a startup', 'Guest', code(401)],
+          ['Publish a startup', 'Founder', code(201)],
+          ['Edit a startup', 'Another founder', code(403)],
+          ['Delete a startup', 'Administrator', code(200)],
+          ['Read a conversation', 'Participant', code(200)],
+          ['Read a conversation', 'Outsider', code(403)]
+        ])) + note('Only the two participants can read, reply or mark messages as read. This rule also applies to administrators.');
+    }
+    case 'performance': {
+      const ms = parseFloat(s.p95) * (s.p95.endsWith('ms') ? 1 : s.p95.endsWith('µs') ? .001 : 1000);
+      return summary([s.p95.replace('ms',' ms'), '95th percentile'], [number(s.requests), 'Measured requests'], [s.success, 'Valid responses']) +
+        panel('GET /api/jeb/startups',
+          meter('Warm cache', s.p95, ms / 1000, .8, 'Target ≤ 800 ms', '1,000 ms') +
+          flows([['HTTP 200 and ten demo startups', 'One request warms the cache before timing begins. Each user pauses for one second between requests.']]),
+          'Thresholds met') +
+        note('95% of the measured requests finished within the reported time. Results describe this local dataset and load.');
+    }
+    case 'coverage': {
+      const bars = [['Controllers', s.controllers], ['Services', s.services], ['Combined', s.percent]]
+        .map(([name, percent]) => meter(name, percent, parseFloat(percent)/100, .6, 'Target ≥ 60%', '100%')).join('');
+      return summary([s.percent, 'Combined line coverage'], passed, assertions) +
+        panel('Executable lines reached by PHPUnit', bars, parseFloat(s.percent) >= 60 ? 'Target met' : 'Below target') +
+        note('PCOV counts executed lines in controllers and services. This full run includes the smaller PHPUnit groups shown here.');
+    }
+    case 'startup':
+      return summary([s.stack + ' s', 'Stack ready'], [s.health + ' s', 'Backend restart'], ['3', 'Demo roles verified']) +
+        panel('Docker Compose on this computer', table(['Check', 'Target', 'Observed'], [
+          ['Build, new database, catalog and Vite', '≤ 300 s', code(s.stack + ' s')],
+          ['Restart API and reach /up', '≤ 60 s', code(s.health + ' s')],
+          ['Seed the demo accounts twice', 'No duplicates', code('3 users')]
+        ]), 'Local checks passed') +
+        note('Docker layers were cached. PostgreSQL stayed up during the API restart. A fresh machine, a Render cold start and the five-person usability study still need separate checks.');
+    case 'domains':
+      return summary(passed, assertions, ['6', 'Input domains']) +
+        panel('Equivalence partitions & boundaries', table(['Input', 'Cases in order', 'HTTP responses'], [
+          ['Role', 'founder · investor · admin · blank · xyz', '201 · 201 · 422 · 422 · 422'],
+          ['Password', '7 · 8 · 9 characters', '422 · 201 · 201'],
+          ['Name', '254 · 255 · 256 characters', '201 · 201 · 422'],
+          ['Email', 'new · invalid · taken · imported¹', '201 · 422 · 422 · 201'],
+          ['Thread', 'participant · outsider · unknown ID', '200 · 403 · 404'],
+          ['Delete startup', 'admin · founder · guest', '200 · 403 · 401']
+        ])) + note('¹ Matching role and no password. Three extra checks cover an empty name, mismatched passwords and an imported admin account.');
+    case 'pbt':
+      return summary(passed, assertions, ['300', 'Generated examples']) +
+        panel('Properties and regression case', flows([
+          ['200 parameter sets · cache keys', 'Reordering parameters preserves the key. Increasing a positive limit changes it.'],
+          ['One explicit boundary · zero', 'A limit of zero and an omitted limit produce distinct cache keys.'],
+          ['100 filter combinations · 60 startups', 'Each API response contains exactly the IDs selected independently by sector and maturity.']
+        ])) + note('Fixed random seeds make each run reproducible. The filter test also checks an unknown sector.');
+    case 'integration':
+      return summary(passed, assertions, ['8', 'Test classes']) +
+        panel('What we tested together', flows([
+          ['Accounts, authentication and mail', 'Register, verify email, sign in, reset a password, check email templates and send a contact message.'],
+          ['Public catalog and database', 'Compare lists and detail pages, request missing records and repeat the demo seed without duplicates.'],
+          ['Service clients, cache and storage', 'Check image bytes and database updates on success, missing images and unavailable services.']
+        ])) + note('The database is real. Tests simulate external JEB and Supabase responses and capture mail locally.');
+    case 'e2e':
+      return summary(passed, [s.rows.filter(row => row.startsWith('API')).length, 'HTTP journey'],
+        [s.rows.filter(row => row.startsWith('Chromium')).length, 'Chromium journeys']) +
+        panel('Playwright journeys', flows([
+          ['API · from signup to a private reply', 'Verify email via Mailpit, publish, filter, contact the founder, check unread counts, reply and log out.'],
+          ['Browser · investor', 'Use an investor session, filter by sector and stage, then confirm the redirect away from /admin.'],
+          ['Browser · founder', 'Publish a startup, edit the profile and reopen the catalog to verify the change.']
+        ])) + note('The application runs locally with a disposable PostgreSQL database and a private email inbox.');
+  }
+}
+
+const headings = {endpoints:'07 · Requirements', security:'08 · Quality targets', domains:'17–18 · Test design'};
+select('nav').innerHTML = keys.map((key,i) => (headings[key] ? `<h2>${headings[key]}</h2>` : '') +
+  `<a href="#${key}"><b>${String(i+1).padStart(2,'0')}</b>${suites[key][1]}</a>`).join('');
+function render() {
+  const key = current();
+  const i = keys.indexOf(key);
+  const [slide, label, title, intro] = suites[key];
+  const result = runs[key] || recorded[key];
+  const busy = running === key;
+  const command = key === 'startup' ? './scripts/check-startup.py' : './scripts/test ' + key;
+  select('nav a[aria-current]')?.removeAttribute('aria-current');
+  const link = select(`nav a[href="#${key}"]`);
+  link.setAttribute('aria-current', 'page');
+  if (matchMedia('(max-width:840px)').matches) link.scrollIntoView({block:'nearest',inline:'center'});
+  document.title = title + ' · JEB Incubator';
+  select('#position').textContent = `Slide ${slide}   /   Test series ${i+1} of ${keys.length}`;
+  select('h1').textContent = title;
+  select('#intro').textContent = intro;
+  const delay = {performance:' · 2 min', startup:' · ~25 s', e2e:' · ~15 s'}[key] || '';
+  select('#control').innerHTML = live ?
+    `<button class="primary" id="run" title="Run this suite (R)" ${running ? 'disabled' : ''}>${running ? (busy ? 'Running…' : suites[running][1] + ' running…') : 'Run tests' + delay}</button>` :
+    '<span class="mode">Saved report</span>';
+  if (live) select('#run').onclick = run;
+  select('#prev').disabled = i === 0;
+  select('#next').textContent = i === keys.length - 1 ? 'Start over' : 'Next';
+  select('#details').disabled = busy || Boolean(result.error);
+  select('#details').textContent = result.count ? `View ${result.count} tests` : 'View measures';
+  const area = select('#content');
+  let source;
+  if (busy) {
+    source = 'Live run in progress';
+    area.innerHTML = `<section class="panel load"><div class="spinner"></div><h2>Running ${label.toLowerCase()} tests…</h2>
+      <p>${key === 'performance' ? 'k6 runs for two minutes. You can browse other results while it runs.' : 'Waiting for the isolated Docker environment and test results.'}</p></section>`;
+  } else if (result.error) {
+    source = 'Live run unsuccessful';
+    area.innerHTML = `<section class="panel load"><h2 class="failed">Run unsuccessful</h2><p>${escapeText(result.error)}</p></section>`;
+  } else {
+    const stamp = new Date(result.time).toLocaleString('en-GB', {dateStyle:'medium',timeStyle:'medium'});
+    source = (runs[key] ? 'Live result' : 'Saved result') + ' · ' + stamp;
+    area.innerHTML = resultsFor(key, result);
+  }
+  select('#source').innerHTML = `<code>${command}</code><span>${source}</span>`;
+}
+async function run() {
+  if (!live || running) return;
+  const key = running = current();
+  render();
+  try {
+    const response = await fetch('/run/' + key, {method:'POST', headers:{'X-JEB-Demo':'run'}});
+    if (!response.ok) throw new Error(response.status === 409 ? 'Another test is running. Try again shortly.' : 'Server returned HTTP ' + response.status);
+    runs[key] = await response.json();
+  } catch (error) {
+    runs[key] = {error:error.message + ' Check the terminal and the local demo server.'};
+  } finally {
+    running = null;
+    render();
+  }
+}
+const dialog = select('dialog');
+select('#details').onclick = () => {
+  const key = current();
+  const s = runs[key] || recorded[key];
+  const rows = s.rows || (key === 'performance' ?
+    [`Warm cache p95 ${s.p95} (target ≤ 800 ms)`, `${number(s.requests)} checks · ${s.success} valid`, '20 virtual users · 120 seconds · 1 second pause'] :
+    [`Stack ready in ${s.stack} s (target ≤ 300 s)`, `Backend ready in ${s.health} s (target ≤ 60 s)`, 'Three unique accounts after two seeding runs']);
+  select('#dialogTitle').textContent = suites[key][2] + ' · ' + rows.length;
+  select('ol').replaceChildren(...rows.map(name => {
+    const li = document.createElement('li');
+    li.textContent = name.replace('Http contract with data set ', '').replaceAll('"','');
+    return li;
+  }));
+  dialog.showModal();
+  select('ol').scrollTop = 0;
+};
+select('#close').onclick = () => dialog.close();
+select('#prev').onclick = () => {location.hash = keys[Math.max(0, keys.indexOf(current())-1)]};
+select('#next').onclick = () => {location.hash = keys[(keys.indexOf(current())+1) % keys.length]};
+window.addEventListener('hashchange', () => {dialog.close(); render()});
+window.addEventListener('keydown', event => {
+  if (event.altKey || event.metaKey || event.ctrlKey || dialog.open || event.repeat) return;
+  if (event.key === 'ArrowRight') select('#next').click();
+  if (event.key === 'ArrowLeft') select('#prev').click();
+  if (event.key.toLowerCase() === 'r') run();
+});
+render();
+</script>
+</body>
+</html>

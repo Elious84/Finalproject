@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\JebMessage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Schema;
 
@@ -167,8 +169,18 @@ class JebMessageController extends Controller
         ], 201);
     }
 
+    private function participantThread(int $directMessageId): JebMessage
+    {
+        $thread = JebMessage::find($directMessageId);
+        abort_if(!$thread, 404, 'Thread not found');
+        Gate::authorize('access-thread', $thread);
+
+        return $thread;
+    }
+
     public function getMessages(int $directMessageId): JsonResponse
     {
+        $this->participantThread($directMessageId);
         $query = DB::table('jeb_message_contents')
             ->where('direct_message_id', $directMessageId);
 
@@ -196,16 +208,12 @@ class JebMessageController extends Controller
 
     public function sendMessage(Request $request, int $directMessageId): JsonResponse
     {
+        $thread = $this->participantThread($directMessageId);
         $request->validate([
             'content' => 'required|string',
         ]);
 
         $senderId = Auth::id();
-        $thread = DB::table('jeb_messages')->where('id', $directMessageId)->first();
-        if (!$thread) {
-            return response()->json(['message' => 'Thread not found'], 404);
-        }
-
         $receiverId = ($thread->user1_id == $senderId) ? (int) $thread->user2_id : (int) $thread->user1_id;
 
         $now = now();
@@ -250,10 +258,7 @@ class JebMessageController extends Controller
     public function markAsRead(int $directMessageId): JsonResponse
     {
         $userId = Auth::id();
-        $thread = DB::table('jeb_messages')->where('id', $directMessageId)->first();
-        if (!$thread) {
-            return response()->json(['message' => 'Thread not found'], 404);
-        }
+        $thread = $this->participantThread($directMessageId);
 
         if ($thread->user1_id == $userId) {
             DB::table('jeb_messages')->where('id', $directMessageId)->update(['user1_unread_count' => 0]);

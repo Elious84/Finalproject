@@ -1,4 +1,7 @@
-FROM php:8.3-cli
+FROM php:8.3-cli AS pcov
+RUN pecl install pcov-1.0.12 && cp "$(php-config --extension-dir)/pcov.so" /pcov.so
+
+FROM php:8.3-cli AS app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip libpq-dev libzip-dev libpng-dev postgresql-client \
@@ -25,3 +28,10 @@ ENTRYPOINT ["docker-entrypoint.sh"]
 # on lance directement le serveur PHP intégré avec le routeur de Laravel.
 ENV PHP_CLI_SERVER_WORKERS=4
 CMD ["sh", "-c", "cd public && exec php -S 0.0.0.0:${PORT:-8000} ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"]
+
+# Only the test image needs a line coverage driver.
+FROM app AS coverage
+COPY --from=pcov /pcov.so /usr/local/lib/pcov.so
+RUN echo "extension=/usr/local/lib/pcov.so" > /usr/local/etc/php/conf.d/pcov.ini
+
+FROM app AS production

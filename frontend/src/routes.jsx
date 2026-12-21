@@ -20,7 +20,6 @@ const EventsCalendar = lazy(() => import("./pages/EventsCalendar"));
 const About = lazy(() => import('./pages/About'));
 const Testevent = lazy(() => import("./components/EventsExample"));
 const Messages = lazy(() => import("./pages/Messages"));
-const ManageNews = lazy(() => import("./pages/ManageNews"));
 
 // Admin components
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -55,7 +54,7 @@ const getPageTitle = (pathname) => {
   if (pathname === "/privacy-policy") return "Privacy Policy";
   if (pathname.startsWith("/admin")) return "Admin";
   if (pathname === "/messages") return "Messages";
-  if (pathname === "/manage-news") return "Manage News";
+  if (pathname === "/news-manage") return "Manage News";
   return "Home";
 };
 
@@ -88,7 +87,7 @@ const AppRoutes = () => {
         <Route path="/privacy-policy" element={<PolicyPage />} />
         <Route path="/messages" element={<Messages />} />
         <Route path="/messages/:conversationId" element={<Messages />} />
-        <Route path="/news-manage" element={<ManageNews />} />
+        <Route path="/news-manage" element={<AdminRoute><Navigate to="/admin/news" replace /></AdminRoute>} />
         {/* Admin routes */}
         <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
         <Route path="/admin/startups" element={<AdminRoute><AdminStartups /></AdminRoute>} />

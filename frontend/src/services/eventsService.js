@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '../config/api';
+import httpService from './httpService';
 
 /**
  * Service for fetching events from the JEB API
@@ -154,15 +155,7 @@ export const createEvent = async (payload) => {
   if (payload.target_audience != null) formData.append('target_audience', payload.target_audience);
   if (payload.image instanceof File) formData.append('image', payload.image);
 
-  const response = await fetch(`${API_BASE_URL}/api/jeb/events`, {
-    method: 'POST',
-    body: formData,
-  });
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`Failed to create event: ${response.status} ${text}`);
-  }
-  return response.json();
+  return httpService.post('/api/jeb/events', formData);
 };
 
 /**
@@ -178,27 +171,12 @@ export const updateEvent = async (jebId, payload) => {
   if (payload.target_audience !== undefined) formData.append('target_audience', payload.target_audience ?? '');
   if (payload.image instanceof File) formData.append('image', payload.image);
 
-  const response = await fetch(`${API_BASE_URL}/api/jeb/events/${jebId}`, {
-    method: 'POST',
-    body: formData,
-  });
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`Failed to update event: ${response.status} ${text}`);
-  }
-  return response.json();
+  return httpService.post(`/api/jeb/events/${jebId}`, formData);
 };
 
 /**
  * Delete an event by jebId
  */
 export const deleteEvent = async (jebId) => {
-  const response = await fetch(`${API_BASE_URL}/api/jeb/events/${jebId}`, {
-    method: 'DELETE',
-  });
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`Failed to delete event: ${response.status} ${text}`);
-  }
-  return response.json();
+  return httpService.delete(`/api/jeb/events/${jebId}`);
 };

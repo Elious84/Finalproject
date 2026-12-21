@@ -19,6 +19,7 @@ const AdminUsers = () => {
   const [currentView, setCurrentView] = useState('list');
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [changes, setChanges] = useState({});
 
   useEffect(() => {
     const initializeData = async () => {
@@ -34,6 +35,7 @@ const AdminUsers = () => {
         setCurrentView('edit');
         const u = await getUserById(id);
         setEditingUser(u);
+        setChanges({});
         setIsEditOpen(true);
         setLoading(false);
       } else {
@@ -102,6 +104,7 @@ const AdminUsers = () => {
 
   const handleFieldChange = (field, value) => {
     setEditingUser(prev => ({ ...prev, [field]: value }));
+    setChanges(prev => ({ ...prev, [field]: value }));
   };
 
   const handleCloseEdit = () => {
@@ -113,13 +116,7 @@ const AdminUsers = () => {
   const submitEdit = async () => {
     if (!editingUser) return;
     try {
-      const payload = {
-        name: editingUser.name,
-        firstname: editingUser.firstname,
-        email: editingUser.email,
-        role: editingUser.role,
-      };
-      await updateUser(editingUser.jebId || editingUser.id, payload);
+      if (Object.keys(changes).length) await updateUser(editingUser.jebId, changes);
       await loadUsers(false); // Reload with fresh data
       handleCloseEdit();
     } catch (err) {
@@ -262,8 +259,7 @@ const AdminUsers = () => {
                         onChange={(e) => handleFieldChange('role', e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#C174F2] focus:border-transparent"
                       >
-                        <option value="">Select role</option>
-                        <option value="user">user</option>
+                        <option value="" disabled>Select role</option>
                         <option value="founder">founder</option>
                         <option value="investor">investor</option>
                         <option value="admin">admin</option>
@@ -363,7 +359,7 @@ const AdminUsers = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex items-center justify-end space-x-2 flex-col">
-                          <button onClick={() => handleEditUser(u.id)} className="text-[#C174F2] hover:text-[#A85FD9]">Edit</button>
+                          <button onClick={() => handleEditUser(u.jebId)} className="text-[#C174F2] hover:text-[#A85FD9]">Edit</button>
                           <button onClick={() => handleDeleteUser(u.id)} className="text-red-600 hover:text-red-900">Delete</button>
                         </div>
                       </td>

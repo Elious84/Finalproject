@@ -1,12 +1,16 @@
-# React + Vite
+# Interface React de JEB
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+[Démarrage Docker](../DOCKER.md) · [Guide des écrans](../Application_Doc.md) · [Démonstration](../Key_User_Journeys.md)
 
-Currently, two official plugins are available:
+L’application React 19 utilise Vite, React Router, Tailwind et DaisyUI. Le [routeur](src/routes.jsx) définit les pages. [AdminRoute](src/components/AdminRoute.jsx) redirige les visiteurs sans session vers `/login` et les comptes non administrateurs vers `/`. L’autorisation côté API reste une responsabilité du serveur.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+En dehors de Compose, avec Node 22 et l’API locale déjà démarrée sur le port 8000, lancer ces commandes depuis ce dossier.
 
-## Expanding the ESLint configuration
+```sh
+npm ci
+VITE_API_BASE_URL=http://localhost:8000 npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+[La configuration API](src/config/api.js) attend une origine sans `/api`. [ProjectsCatalog](src/pages/ProjectsCatalog.jsx) filtre les données chargées par [startupService](src/services/startupService.js). Le navigateur et le serveur ont des caches distincts.
+
+Les [tests Playwright](../backend/tests/E2E/journey.spec.js) s’exécutent depuis la racine avec `./scripts/test e2e`. Les deux scénarios Chromium vérifient les filtres du catalogue et la redirection de l’investisseur hors de l’administration, puis la connexion du fondateur, la publication et la modification d’une fiche. Le troisième parcours utilise l’API et une boîte Mailpit locale.

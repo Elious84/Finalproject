@@ -11,7 +11,7 @@ const Register = () => {
     email: "",
     password: "",
     password_confirmation: "",
-    role: "investor",
+    role: "",
     accept_privacy_policy: false,
   });
   const [error, setError] = useState("");
@@ -147,16 +147,18 @@ const Register = () => {
 
           <div>
             <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1">
-              Account Type
+              Account Type *
             </label>
             <select
               id="role"
               name="role"
               value={formData.role}
               onChange={handleInputChange}
+              required
               className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#CB90F1] focus:border-[#C174F2]"
               disabled={isLoading}
             >
+              <option value="" disabled>Select an account type</option>
               <option value="investor" className="bg-white text-gray-900">Investor</option>
               <option value="founder" className="bg-white text-gray-900">Founder</option>
             </select>

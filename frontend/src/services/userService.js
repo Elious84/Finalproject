@@ -157,17 +157,5 @@ export const getUserByEmail = async (email) => {
  * Update a user by jebId
  */
 export const updateUser = async (jebId, payload) => {
-  const response = await fetch(`${API_BASE_URL}/api/jeb/users/${jebId}`, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  });
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`Failed to update user: ${response.status} ${text}`);
-  }
-  return response.json();
+  return httpService.post(`/api/jeb/users/${jebId}`, payload);
 };

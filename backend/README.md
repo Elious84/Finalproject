@@ -1,61 +1,24 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# API Laravel de JEB
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Les commandes de [démarrage Docker](../DOCKER.md) et de [vérification](../TESTS.md) se lancent depuis la racine du dépôt. La version testée utilise PHP 8.3, Laravel 12, Sanctum et PostgreSQL 16.
 
-## About Laravel
+| Besoin | Point d’entrée |
+| --- | --- |
+| Identifier une route et son middleware | [routes/api.php](routes/api.php) et [bootstrap/app.php](bootstrap/app.php) |
+| Comprendre les comptes et les jetons | [Contrôleurs Auth](app/Http/Controllers/Auth) et [JebUser](app/Models/JebUser.php) |
+| Lire ou modifier le catalogue | [JebDataController](app/Http/Controllers/Api/JebDataController.php) et [JebCacheService](app/Services/JebCacheService.php) |
+| Suivre les fils et les non-lus | [JebMessageController](app/Http/Controllers/JebMessageController.php) |
+| Préparer la base | [Schéma initial](jeb_schema.sql), [migrations](database/migrations) puis [seeders](database/seeders) |
+| Rejouer un cas d’entrée | [Tests d’intégration](tests/Feature) et [tests unitaires](tests/Unit) |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Le schéma initial fournit les tables métier complétées par les migrations. Une base SQLite vierge ne reproduit pas cet environnement. Le lanceur de tests charge le schéma sur PostgreSQL et isole les tests de base par transaction.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Pour inspecter les routes de la pile locale, exécuter depuis la racine du projet la commande suivante.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```sh
+docker compose exec backend php artisan route:list --path=api
+```
 
-## Learning Laravel
+La [référence HTTP](../Documentation_API.md) détaille les identifiants, les réponses et les restrictions. Les [Gates Laravel](app/Providers/AppServiceProvider.php) vérifient le rôle, la propriété des fiches locales et la participation aux conversations. Les [tests de permissions](tests/Feature/WriteAuthorizationTest.php) confrontent la liste des écritures aux routes enregistrées.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Avec Docker Compose, lancer `./scripts/test` pour PHPUnit, `./scripts/test security` pour les droits ou `./scripts/test e2e` pour Playwright. Le [rapport de vérification](../TESTS.md) décrit les autres sélections et le support de présentation.

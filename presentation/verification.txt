@@ -1,0 +1,268 @@
+2026-12-21T08:37:29+08:00
+
+$ ./scripts/test coverage
+PHPUnit 11.5.36 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.38 with PCOV 1.0.12
+Configuration: /var/www/html/phpunit.xml
+
+...............................................................  63 / 162 ( 38%)
+............................................................... 126 / 162 ( 77%)
+....................................                            162 / 162 (100%)
+
+Time: 00:04.697, Memory: 78.50 MB
+
+Account (Tests\Feature\Account)
+ ✔ Profile changes are scoped to the current account
+ ✔ Only the current password can authorize a change
+ ✔ Avatar validation upload and removal
+
+Authentication Flow (Tests\Feature\AuthenticationFlow)
+ ✔ Registration email verification login and logout with a real token
+ ✔ A wrong password does not issue a token
+ ✔ Password reset link can be used once and changes login credentials
+
+Cache Filter (Tests\Unit\CacheFilter)
+ ✔ A blank sector is equivalent to no sector filter with data set "missing value"
+ ✔ A blank sector is equivalent to no sector filter with data set "blank text"
+ ✔ A blank sector is equivalent to no sector filter with data set "empty selection"
+ ✔ The same filter on different resources uses separate keys
+
+Cache Key Property (Tests\Unit\CacheKeyProperty)
+ ✔ Reordering parameters preserves the key but changing a positive limit does not
+ ✔ Explicit zero is distinct from an omitted limit
+
+Catalog (Tests\Feature\Catalog)
+ ✔ Generated sector and maturity filters return exactly the matching startups
+ ✔ Database cache avoids rereading startups until the ten minute ttl
+ ✔ A new profile is visible immediately even when the catalog was already opened
+ ✔ The founder can retrieve the published profile from their own list
+ ✔ Edits and deletion refresh all catalog pages without flushing other data
+
+Contact (Tests\Feature\Contact)
+ ✔ Contact form validates the message before sending both emails
+
+Endpoint (Tests\Feature\Endpoint)
+ ✔ Http contract with data set "GET /up | 200 | Laravel health check"
+ ✔ Http contract with data set "GET /api/jeb/startups | 200 | Empty collection"
+ ✔ Http contract with data set "GET /api/jeb/news | 200 | Empty collection"
+ ✔ Http contract with data set "GET /api/jeb/events | 200 | Empty collection"
+ ✔ Http contract with data set "GET /api/jeb/investors | 200 | Empty collection"
+ ✔ Http contract with data set "GET /api/jeb/partners | 200 | Empty collection"
+ ✔ Http contract with data set "GET /api/jeb/users | 200 | Empty collection"
+ ✔ Http contract with data set "GET /api/user | 401 | Missing token"
+ ✔ Http contract with data set "GET /api/jeb/direct-messages | 401 | Missing token"
+ ✔ Http contract with data set "GET /api/jeb/direct-messages/1/messages | 401 | Missing token"
+ ✔ Http contract with data set "POST /api/login | 422 | Missing email"
+ ✔ Http contract with data set "POST /api/forgot-password | 422 | Missing email"
+ ✔ Http contract with data set "POST /api/email/resend-verification | 422 | Missing email"
+ ✔ Http contract with data set "POST /api/reset-password | 422 | Missing email"
+ ✔ Http contract with data set "POST /api/contact | 422 | Missing email"
+ ✔ Http contract with data set "POST /api/jeb/startups | 422 | Missing name"
+ ✔ Http contract with data set "POST /api/jeb/startups | 422 | Missing email"
+ ✔ Http contract with data set "POST /api/jeb/startups | 422 | Missing sector"
+ ✔ Http contract with data set "POST /api/jeb/startups | 422 | Missing maturity"
+ ✔ Http contract with data set "GET /api/unknown | 404 | Unknown endpoint"
+
+Example (Tests\Feature\Example)
+ ✔ The application returns a successful response
+
+Jeb Image (Tests\Feature\JebImage)
+ ✔ Public preview and admin import preserve the bytes with data set "founder"
+ ✔ Public preview and admin import preserve the bytes with data set "investor"
+ ✔ Public preview and admin import preserve the bytes with data set "news"
+ ✔ Public preview and admin import preserve the bytes with data set "event"
+ ✔ Public preview and admin import preserve the bytes with data set "user"
+ ✔ Missing upstream image is not saved with data set "founder"
+ ✔ Missing upstream image is not saved with data set "investor"
+ ✔ Missing upstream image is not saved with data set "news"
+ ✔ Missing upstream image is not saved with data set "event"
+ ✔ Missing upstream image is not saved with data set "user"
+ ✔ Missing api configuration fails without contacting jeb
+
+Mail (Tests\Feature\Mail)
+ ✔ User registered mail can be sent
+ ✔ Reset password mail can be sent
+ ✔ User registered mail has correct content
+ ✔ Reset password mail has correct content
+
+Message Privacy (Tests\Feature\MessagePrivacy)
+ ✔ Guest cannot read inbox or messages
+ ✔ Participant can read and reply with separate unread counters
+ ✔ Only the same pair can reuse a thread or see its preview
+ ✔ Non participant cannot access or modify a thread with data set "read history"
+ ✔ Non participant cannot access or modify a thread with data set "send message"
+ ✔ Non participant cannot access or modify a thread with data set "mark as read"
+ ✔ Unknown thread is distinct from an empty conversation
+ ✔ Writes to an unknown thread return not found
+
+Ownership (Tests\Feature\Ownership)
+ ✔ Founder cannot publish for another account in either format
+ ✔ Account identity is resolved on the server
+ ✔ Admin must provide a single unambiguous format with existing accounts
+ ✔ Admin can assign cofounders and a put cannot transfer ownership
+ ✔ Similar ids and external jeb ids do not identify a local owner
+ ✔ Admin has no override for other users private messages
+
+Public Catalog (Tests\Feature\PublicCatalog)
+ ✔ Public list and detail agree and missing records return 404 with data set "startups"
+ ✔ Public list and detail agree and missing records return 404 with data set "investors"
+ ✔ Public list and detail agree and missing records return 404 with data set "partners"
+ ✔ Public list and detail agree and missing records return 404 with data set "news"
+ ✔ Public list and detail agree and missing records return 404 with data set "events"
+ ✔ Public list and detail agree and missing records return 404 with data set "users"
+ ✔ Rerunning demo seed does not duplicate startups or overwrite an edit
+
+Registration Input (Tests\Feature\RegistrationInput)
+ ✔ Accepted values create the expected account with data set "role founder"
+ ✔ Accepted values create the expected account with data set "role investor"
+ ✔ Accepted values create the expected account with data set "password 8"
+ ✔ Accepted values create the expected account with data set "password 9"
+ ✔ Accepted values create the expected account with data set "name 254"
+ ✔ Accepted values create the expected account with data set "name 255"
+ ✔ Accepted values create the expected account with data set "valid new email"
+ ✔ Invalid values do not create an account with data set "password 7"
+ ✔ Invalid values do not create an account with data set "confirmation differs"
+ ✔ Invalid values do not create an account with data set "name 256"
+ ✔ Invalid values do not create an account with data set "empty name"
+ ✔ Invalid values do not create an account with data set "missing @"
+ ✔ Only founders and investors can self register with data set "admin"
+ ✔ Only founders and investors can self register with data set "empty role"
+ ✔ Only founders and investors can self register with data set "xyz"
+ ✔ An existing password blocks a second registration
+ ✔ An imported admin cannot be claimed through public registration
+ ✔ An imported account without a password is completed in place
+
+Service (Tests\Feature\Service)
+ ✔ Jeb client distinguishes records from upstream failures with data set "startups"
+ ✔ Jeb client distinguishes records from upstream failures with data set "investors"
+ ✔ Jeb client distinguishes records from upstream failures with data set "partners"
+ ✔ Jeb client distinguishes records from upstream failures with data set "news"
+ ✔ Jeb client distinguishes records from upstream failures with data set "events"
+ ✔ Jeb client distinguishes records from upstream failures with data set "users"
+ ✔ Forgetting the default catalog keeps filtered results and news intact
+
+Supabase Image (Tests\Feature\SupabaseImage)
+ ✔ Only successful uploads update the corresponding records
+ ✔ An unconfigured storage service does not attempt an upload
+ ✔ Png bytes are sent unchanged to the bucket
+
+Write Authorization (Tests\Feature\WriteAuthorization)
+ ✔ Every api write has an explicit access requirement
+ ✔ Member writes require a token with data set "POST logout"
+ ✔ Member writes require a token with data set "PUT user/profile"
+ ✔ Member writes require a token with data set "POST user/avatar"
+ ✔ Member writes require a token with data set "DELETE user/avatar"
+ ✔ Member writes require a token with data set "PUT user/password"
+ ✔ Member writes require a token with data set "POST email/verification-notification"
+ ✔ Member writes require a token with data set "POST email/verify"
+ ✔ Member writes require a token with data set "POST jeb/direct-messages"
+ ✔ Member writes require a token with data set "POST jeb/direct-messages/{directMessageId}/messages"
+ ✔ Member writes require a token with data set "POST jeb/direct-messages/{directMessageId}/read"
+ ✔ Authorized content write with data set "admin POST jeb/startups"
+ ✔ Authorized content write with data set "founder (owner) POST jeb/startups"
+ ✔ Authorized content write with data set "admin PUT jeb/startups/{startupId}"
+ ✔ Authorized content write with data set "founder (owner) PUT jeb/startups/{startupId}"
+ ✔ Authorized content write with data set "admin DELETE jeb/startups/{startupId}"
+ ✔ Authorized content write with data set "admin POST jeb/news"
+ ✔ Authorized content write with data set "admin POST jeb/news/{newsId}"
+ ✔ Authorized content write with data set "admin DELETE jeb/news/{newsId}"
+ ✔ Authorized content write with data set "admin POST jeb/events"
+ ✔ Authorized content write with data set "admin POST jeb/events/{eventId}"
+ ✔ Authorized content write with data set "admin DELETE jeb/events/{eventId}"
+ ✔ Authorized content write with data set "admin POST jeb/users/{userId}"
+ ✔ Authorized content write with data set "admin POST jeb/images/download/founders/{startupId}/{founderId}"
+ ✔ Authorized content write with data set "admin POST jeb/images/download/investors/{investorId}"
+ ✔ Authorized content write with data set "admin POST jeb/images/download/news/{newsId}"
+ ✔ Authorized content write with data set "admin POST jeb/images/download/events/{eventId}"
+ ✔ Authorized content write with data set "admin POST jeb/images/download/users/{userId}"
+ ✔ Unauthorized content write is rejected with data set "guest POST jeb/startups"
+ ✔ Unauthorized content write is rejected with data set "investor POST jeb/startups"
+ ✔ Unauthorized content write is rejected with data set "guest PUT jeb/startups/{startupId}"
+ ✔ Unauthorized content write is rejected with data set "investor PUT jeb/startups/{startupId}"
+ ✔ Unauthorized content write is rejected with data set "guest DELETE jeb/startups/{startupId}"
+ ✔ Unauthorized content write is rejected with data set "founder DELETE jeb/startups/{startupId}"
+ ✔ Unauthorized content write is rejected with data set "guest POST jeb/news"
+ ✔ Unauthorized content write is rejected with data set "founder POST jeb/news"
+ ✔ Unauthorized content write is rejected with data set "guest POST jeb/news/{newsId}"
+ ✔ Unauthorized content write is rejected with data set "founder POST jeb/news/{newsId}"
+ ✔ Unauthorized content write is rejected with data set "guest DELETE jeb/news/{newsId}"
+ ✔ Unauthorized content write is rejected with data set "founder DELETE jeb/news/{newsId}"
+ ✔ Unauthorized content write is rejected with data set "guest POST jeb/events"
+ ✔ Unauthorized content write is rejected with data set "founder POST jeb/events"
+ ✔ Unauthorized content write is rejected with data set "guest POST jeb/events/{eventId}"
+ ✔ Unauthorized content write is rejected with data set "founder POST jeb/events/{eventId}"
+ ✔ Unauthorized content write is rejected with data set "guest DELETE jeb/events/{eventId}"
+ ✔ Unauthorized content write is rejected with data set "founder DELETE jeb/events/{eventId}"
+ ✔ Unauthorized content write is rejected with data set "guest POST jeb/users/{userId}"
+ ✔ Unauthorized content write is rejected with data set "founder POST jeb/users/{userId}"
+ ✔ Unauthorized content write is rejected with data set "guest POST jeb/images/download/founders/{startupId}/{founderId}"
+ ✔ Unauthorized content write is rejected with data set "founder POST jeb/images/download/founders/{startupId}/{founderId}"
+ ✔ Unauthorized content write is rejected with data set "guest POST jeb/images/download/investors/{investorId}"
+ ✔ Unauthorized content write is rejected with data set "founder POST jeb/images/download/investors/{investorId}"
+ ✔ Unauthorized content write is rejected with data set "guest POST jeb/images/download/news/{newsId}"
+ ✔ Unauthorized content write is rejected with data set "founder POST jeb/images/download/news/{newsId}"
+ ✔ Unauthorized content write is rejected with data set "guest POST jeb/images/download/events/{eventId}"
+ ✔ Unauthorized content write is rejected with data set "founder POST jeb/images/download/events/{eventId}"
+ ✔ Unauthorized content write is rejected with data set "guest POST jeb/images/download/users/{userId}"
+ ✔ Unauthorized content write is rejected with data set "founder POST jeb/images/download/users/{userId}"
+ ✔ Unauthorized content write is rejected with data set "other founder PUT jeb/startups"
+
+OK (162 tests, 1370 assertions)
+
+Generating code coverage report in Clover XML format ... done [00:00.012]
+/Http/Controllers/: 1372/1885 (72.79%)
+/Services/: 333/478 (69.67%)
+Controllers + Services: 1705/2363 (72.15%)
+
+$ ./scripts/test e2e
+Running 3 tests using 1 worker
+
+  ✓  1 journey.spec.js:42:1 › API | publish, find by sector and stage, contact the founder, read, reply and log out (1.2s)
+  ✓  2 journey.spec.js:83:1 › Chromium | investor filters the demo catalog and is redirected away from /admin (1.7s)
+  ✓  3 journey.spec.js:107:1 › Chromium | founder signs in, publishes a startup, edits it and reopens the catalog (4.2s)
+
+  3 passed (7.9s)
+
+$ ./scripts/check-startup.py
+Compose + PostgreSQL + catalog + Vite: 9.16 s (limit 300 s)
+Local backend start → /up: 1.34 s (limit 60 s)
+Demo accounts and repeat startup OK
+
+$ ./scripts/test performance
+THRESHOLDS
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    http_req_duration{phase:warm}
+    ✓ 'p(95)<=800' p(95)=26.05ms
+
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 2369    19.570573/s
+    checks_succeeded...: 100.00% 2369 out of 2369
+    checks_failed......: 0.00%   0 out of 2369
+
+    ✓ HTTP 200 and ten startups
+
+    HTTP
+    http_req_duration..............: avg=16.05ms min=9.53ms med=14.35ms max=62.44ms p(90)=24.07ms p(95)=26.09ms
+      { expected_response:true }...: avg=16.05ms min=9.53ms med=14.35ms max=62.44ms p(90)=24.07ms p(95)=26.09ms
+      { phase:warm }...............: avg=16.04ms min=9.53ms med=14.34ms max=62.44ms p(90)=24.07ms p(95)=26.05ms
+    http_req_failed................: 0.00%  0 out of 2370
+    http_reqs......................: 2370   19.578834/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.01s   min=1s     med=1.01s   max=1.06s   p(90)=1.02s   p(95)=1.02s
+    iterations.....................: 2369   19.570573/s
+    vus............................: 9      min=9         max=20
+    vus_max........................: 20     min=20        max=20
+
+    NETWORK
+    data_received..................: 19 MB  155 kB/s
+    data_sent......................: 190 kB 1.6 kB/s

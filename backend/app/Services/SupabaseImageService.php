@@ -45,11 +45,9 @@ class SupabaseImageService
 
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $this->supabaseKey,
-                'Content-Type' => $contentType,
                 'x-upsert' => 'true'
-            ])->put(
-                $this->supabaseUrl . "/storage/v1/object/{$this->bucketName}/{$remotePath}",
-                $imageContent
+            ])->withBody($imageContent, $contentType)->put(
+                $this->supabaseUrl . "/storage/v1/object/{$this->bucketName}/{$remotePath}"
             );
 
             if ($response->successful()) {

@@ -1,0 +1,43 @@
+#!/bin/sh
+# Every run uses its own private Compose project and disposable PostgreSQL database.
+set -eu
+cd "$(dirname "$0")/.."
+case "${1:-}" in
+    demo|report) exec python3 scripts/demo.py "$1" ;;
+esac
+
+compose_test() {
+    docker compose --progress quiet -f compose.test.yaml -p "jeb-tests-$$" "$@"
+}
+trap 'compose_test down --volumes --timeout 2 >/dev/null' EXIT
+trap 'exit 130' INT TERM
+
+# The presentation server builds once on start so the live runs use the same code.
+build_images() {
+    if [ "${JEB_PREBUILT:-0}" != 1 ]; then
+        compose_test build --quiet "$@"
+    fi
+}
+
+case "${1:-}" in
+    e2e)
+        build_images api web e2e
+        compose_test run -T --rm e2e
+        exit ;;
+    performance)
+        build_images api
+        compose_test run -T --rm k6 < backend/tests/Performance/catalog.js
+        exit ;;
+    endpoints|security|pbt)
+        set -- --testdox --colors=never --group "$1" ;;
+    integration)
+        set -- --testdox --colors=never --filter 'AccountTest|AuthenticationFlowTest|ContactTest|JebImageTest|MailTest|PublicCatalogTest|ServiceTest|SupabaseImageTest' ;;
+    domains)
+        set -- --testdox --colors=never --filter 'RegistrationInputTest|test_participant_can_read|test_unknown_thread|test_non_participant.*read history|test_.*content_write.*DELETE jeb/startups' ;;
+esac
+build_images phpunit
+if [ "${1:-}" = coverage ]; then
+    compose_test run -T --rm phpunit sh tests/coverage.sh
+else
+    compose_test run -T --rm phpunit vendor/bin/phpunit "$@"
+fi

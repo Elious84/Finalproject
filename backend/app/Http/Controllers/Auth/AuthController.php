@@ -97,7 +97,7 @@ class AuthController extends Controller
                 'firstname' => 'nullable|string|max:255',
                 'email' => 'required|string|email|max:255',
                 'password' => 'required|string|min:8|confirmed',
-                'role' => 'nullable|string',
+                'role' => 'required|string|in:founder,investor',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
@@ -111,9 +111,11 @@ class AuthController extends Controller
 
         if ($existingUser) {
             // Si l'utilisateur existe et a un mot de passe NULL, compléter l'enregistrement
-            if (is_null($existingUser->password)) {
+            if (is_null($existingUser->password) &&
+                ($existingUser->role === null || $existingUser->role === $validatedData['role'])) {
                 $updateData = [
                     'password' => Hash::make($validatedData['password']),
+                    'role' => $validatedData['role'],
                 ];
 
                 // Assigner investor_id ou founder_id selon le rôle si pas déjà défini

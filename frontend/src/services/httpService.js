@@ -54,6 +54,7 @@ class HttpService {
       // Make API request
       const response = await fetch(url, {
         method: 'GET',
+        cache: skipCache ? 'no-cache' : 'default',
         headers: {
           ...this.defaultHeaders,
           ...headers
@@ -81,146 +82,50 @@ class HttpService {
     }
   }
 
-  /**
-   * Make a POST request and invalidate related cache
-   * @param {string} endpoint - API endpoint
-   * @param {Object} data - Request body data
-   * @param {Object} options - Request options
-   * @param {Object} options.headers - Additional headers
-   * @param {Array} options.invalidatePatterns - Cache patterns to invalidate
-   * @param {boolean} options.isFormData - Whether data is FormData
-   * @returns {Promise} Response data
-   */
-  async post(endpoint, data = {}, options = {}) {
-    const {
-      headers = {},
-      invalidatePatterns = [],
-      isFormData = false
-    } = options;
-
-    const url = this.buildURL(endpoint);
-
-    try {
-      const requestHeaders = isFormData
-        ? { ...headers } // Don't set Content-Type for FormData
-        : { ...this.defaultHeaders, ...headers };
-
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: requestHeaders,
-        body: isFormData ? data : JSON.stringify(data)
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP Error: ${response.status} - ${response.statusText}`);
-      }
-
-      const responseData = await response.json();
-
-      // Invalidate cache patterns
-      this.invalidateRelatedCache(endpoint, invalidatePatterns);
-
-      return responseData;
-    } catch (error) {
-      console.error(`POST request failed for ${endpoint}:`, error);
-      throw error;
-    }
+  post(endpoint, data = {}, options = {}) {
+    return this.mutate('POST', endpoint, data, options);
   }
 
-  /**
-   * Make a PUT request and invalidate related cache
-   * @param {string} endpoint - API endpoint
-   * @param {Object} data - Request body data
-   * @param {Object} options - Request options
-   * @returns {Promise} Response data
-   */
-  async put(endpoint, data = {}, options = {}) {
-    const {
-      headers = {},
-      invalidatePatterns = [],
-      isFormData = false
-    } = options;
-
-    const url = this.buildURL(endpoint);
-
-    try {
-      const requestHeaders = isFormData
-        ? { ...headers }
-        : { ...this.defaultHeaders, ...headers };
-
-      const response = await fetch(url, {
-        method: 'PUT',
-        headers: requestHeaders,
-        body: isFormData ? data : JSON.stringify(data)
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        const error = new Error(`HTTP Error: ${response.status} - ${response.statusText}`);
-        error.status = response.status;
-        error.response = errorData;
-        
-        // Log detailed error for debugging
-        console.error('PUT Error Details:', {
-          status: response.status,
-          statusText: response.statusText,
-          url: endpoint,
-          data: data,
-          errorResponse: errorData
-        });
-        
-        throw error;
-      }
-
-      const responseData = await response.json();
-
-      // Invalidate cache patterns
-      this.invalidateRelatedCache(endpoint, invalidatePatterns);
-
-      return responseData;
-    } catch (error) {
-      console.error(`PUT request failed for ${endpoint}:`, error);
-      throw error;
-    }
+  put(endpoint, data = {}, options = {}) {
+    return this.mutate('PUT', endpoint, data, options);
   }
 
-  /**
-   * Make a DELETE request and invalidate related cache
-   * @param {string} endpoint - API endpoint
-   * @param {Object} options - Request options
-   * @returns {Promise} Response data
-   */
-  async delete(endpoint, options = {}) {
-    const {
-      headers = {},
-      invalidatePatterns = []
-    } = options;
+  delete(endpoint, options = {}) {
+    return this.mutate('DELETE', endpoint, undefined, options);
+  }
 
-    const url = this.buildURL(endpoint);
+  async mutate(method, endpoint, data, options) {
+    const url = new URL(endpoint, this.baseURL);
+    if (url.origin !== new URL(this.baseURL).origin || !url.pathname.startsWith('/api/')) {
+      throw new Error('Expected a local API endpoint');
+    }
 
-    try {
-      const response = await fetch(url, {
-        method: 'DELETE',
-        headers: {
-          ...this.defaultHeaders,
-          ...headers
-        }
-      });
+    const headers = new Headers({ Accept: 'application/json', ...options.headers });
+    const token = localStorage.getItem('token');
+    if (token) headers.set('Authorization', `Bearer ${token}`);
 
-      if (!response.ok) {
-        throw new Error(`HTTP Error: ${response.status} - ${response.statusText}`);
-      }
+    // The browser supplies the boundary when sending FormData.
+    const multipart = data instanceof FormData || options.isFormData;
+    if (multipart) headers.delete('Content-Type');
+    else if (data !== undefined) headers.set('Content-Type', 'application/json');
 
-      const responseData = await response.json();
+    const response = await fetch(url, {
+      method,
+      headers,
+      redirect: 'error',
+      body: multipart ? data : JSON.stringify(data),
+    });
 
-      // Invalidate cache patterns
-      this.invalidateRelatedCache(endpoint, invalidatePatterns);
-
-      return responseData;
-    } catch (error) {
-      console.error(`DELETE request failed for ${endpoint}:`, error);
+    if (!response.ok) {
+      const details = await response.json().catch(() => ({}));
+      const error = new Error(details.message || details.error || `HTTP Error: ${response.status}`);
+      error.status = response.status;
+      error.response = details;
       throw error;
     }
+
+    this.invalidateRelatedCache(endpoint, options.invalidatePatterns);
+    return response.status === 204 ? null : response.json();
   }
 
   /**

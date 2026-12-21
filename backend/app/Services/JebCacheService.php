@@ -56,7 +56,7 @@ class JebCacheService
 
         // Remove null values and empty arrays
         $filteredParams = array_filter($params, function ($value) {
-            return $value !== null && $value !== '' && !empty($value);
+            return $value !== null && $value !== '' && $value !== [];
         });
 
         if (empty($filteredParams)) {
@@ -65,6 +65,15 @@ class JebCacheService
 
         $paramString = http_build_query($filteredParams);
         return $baseKey . '_' . md5($paramString);
+    }
+
+    // Database caches have no tags. Rotating a per-type prefix invalidates
+    // every filtered page, while the previous entries expire on their own.
+    private static function storageKey(string $type, array $params): string
+    {
+        $version = Cache::get("jeb:version:{$type}", '0');
+
+        return $version.':'.self::generateKey($type, $params);
     }
 
     /**
@@ -78,18 +87,18 @@ class JebCacheService
      */
     public static function remember(string $type, array $params, callable $callback, ?int $ttl = null)
     {
-        $key = self::generateKey($type, $params);
         $ttl = $ttl ?? self::TTL[$type] ?? self::TTL['default'];
         $tags = self::getTagsForType($type);
 
         try {
+            $key = self::storageKey($type, $params);
             if (config('cache.enable_tagging', false) && !empty($tags)) {
                 return Cache::tags($tags)->remember($key, $ttl, $callback);
             } else {
                 return Cache::remember($key, $ttl, $callback);
             }
         } catch (\Exception $e) {
-            Log::warning("Cache operation failed for key {$key}: " . $e->getMessage());
+            Log::warning("Cache operation failed for type {$type}: " . $e->getMessage());
             return $callback();
         }
     }
@@ -105,18 +114,18 @@ class JebCacheService
      */
     public static function put(string $type, array $params, $data, ?int $ttl = null): bool
     {
-        $key = self::generateKey($type, $params);
         $ttl = $ttl ?? self::TTL[$type] ?? self::TTL['default'];
         $tags = self::getTagsForType($type);
 
         try {
+            $key = self::storageKey($type, $params);
             if (config('cache.enable_tagging', false) && !empty($tags)) {
                 return Cache::tags($tags)->put($key, $data, $ttl);
             } else {
                 return Cache::put($key, $data, $ttl);
             }
         } catch (\Exception $e) {
-            Log::warning("Cache put operation failed for key {$key}: " . $e->getMessage());
+            Log::warning("Cache put operation failed for type {$type}: " . $e->getMessage());
             return false;
         }
     }
@@ -130,17 +139,17 @@ class JebCacheService
      */
     public static function get(string $type, array $params = [])
     {
-        $key = self::generateKey($type, $params);
         $tags = self::getTagsForType($type);
 
         try {
+            $key = self::storageKey($type, $params);
             if (config('cache.enable_tagging', false) && !empty($tags)) {
                 return Cache::tags($tags)->get($key);
             } else {
                 return Cache::get($key);
             }
         } catch (\Exception $e) {
-            Log::warning("Cache get operation failed for key {$key}: " . $e->getMessage());
+            Log::warning("Cache get operation failed for type {$type}: " . $e->getMessage());
             return null;
         }
     }
@@ -154,17 +163,17 @@ class JebCacheService
      */
     public static function forget(string $type, array $params = []): bool
     {
-        $key = self::generateKey($type, $params);
         $tags = self::getTagsForType($type);
 
         try {
+            $key = self::storageKey($type, $params);
             if (config('cache.enable_tagging', false) && !empty($tags)) {
                 return Cache::tags($tags)->forget($key);
             } else {
                 return Cache::forget($key);
             }
         } catch (\Exception $e) {
-            Log::warning("Cache forget operation failed for key {$key}: " . $e->getMessage());
+            Log::warning("Cache forget operation failed for type {$type}: " . $e->getMessage());
             return false;
         }
     }
@@ -184,9 +193,7 @@ class JebCacheService
                 Cache::tags($tags)->flush();
                 return true;
             } else {
-                // Fallback: clear all cache if tags not supported
-                Cache::flush();
-                return true;
+                return Cache::forever("jeb:version:{$type}", bin2hex(random_bytes(12)));
             }
         } catch (\Exception $e) {
             Log::warning("Cache invalidation failed for type {$type}: " . $e->getMessage());

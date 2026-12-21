@@ -48,22 +48,3 @@ export const getStartup = async (startupId) => {
     };
   }
 };
-
-// Créer une nouvelle startup
-export const createStartup = async (startupData) => {
-  try {
-    const response = await axios.post(`${API_BASE_URL}/api/jeb/startups`, startupData);
-
-    return {
-      success: true,
-      data: response.data.data
-    };
-  } catch (error) {
-    console.error('Error creating startup:', error);
-    return {
-      success: false,
-      error: error.response?.data?.error || 'Erreur lors de la création de la startup',
-      errors: error.response?.data?.errors || {}
-    };
-  }
-};

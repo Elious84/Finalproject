@@ -22,9 +22,9 @@ const CardNav = ({
   const navigate = useNavigate();
   const [showDropdown, setShowDropdown] = useState(false);
   const [panelPosition, setPanelPosition] = useState({ top: 0, left: 0 });
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
     setShowDropdown(false);
+    await logout();
     navigate('/');
   };
 
@@ -45,13 +45,14 @@ const CardNav = ({
       { label: "Profile", ariaLabel: "Profile management", href: "/profile" },
     ];
 
-    if (user?.role === 'founder' || user?.role === 'admin') {
+    if (user?.role === 'founder') {
       baseLinks.push({ label: "Startup", ariaLabel: "Startup management", href: "/startup" });
-      baseLinks.push({ label: "News", ariaLabel: "News management", href: "/news-manage" });
     }
 
     if (user?.role === 'admin') {
       baseLinks.unshift({ label: "Admin Dashboard", ariaLabel: "Admin dashboard", href: "/admin" });
+      baseLinks.push({ label: "Startup", ariaLabel: "Startup management", href: "/admin/startups" });
+      baseLinks.push({ label: "News", ariaLabel: "News management", href: "/admin/news" });
     }
 
     return baseLinks;

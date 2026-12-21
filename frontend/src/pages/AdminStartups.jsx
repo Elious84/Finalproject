@@ -136,8 +136,8 @@ const AdminStartups = () => {
       const result = await deleteStartup(startupId);
       console.log('Delete result:', result);
       
-      setStartups(prev => prev.filter(s => s.id !== startupId));
-      setFilteredStartups(prev => prev.filter(s => s.id !== startupId));
+      setStartups(prev => prev.filter(s => s.jebId !== startupId));
+      setFilteredStartups(prev => prev.filter(s => s.jebId !== startupId));
       alert('Startup supprimée avec succès!');
       
     } catch (err) {
@@ -188,8 +188,10 @@ const AdminStartups = () => {
       };
       
       if (currentView === 'edit') {
-        console.log('Updating startup with data:', dataWithFounders);
-        await updateStartup(currentStartup.id, dataWithFounders);
+        const changes = Object.fromEntries(
+          Object.entries(formData).filter(([field, value]) => value !== currentStartup[field])
+        );
+        if (Object.keys(changes).length) await updateStartup(currentStartup.jebId, changes);
         alert('Startup mise à jour avec succès!');
       } else if (currentView === 'create') {
         console.log('Creating startup with data:', dataWithFounders);
@@ -856,13 +858,13 @@ const AdminStartups = () => {
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex items-center justify-end space-x-2">
                           <button
-                            onClick={() => handleEditStartup(startup.id)}
+                            onClick={() => handleEditStartup(startup.jebId)}
                             className="text-[#C174F2] hover:text-[#A85FD9]"
                           >
                             Edit
                           </button>
                           <button
-                            onClick={() => handleDeleteStartup(startup.id)}
+                            onClick={() => handleDeleteStartup(startup.jebId)}
                             className="text-red-600 hover:text-red-900"
                           >
                             Delete

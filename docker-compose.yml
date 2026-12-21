@@ -9,8 +9,7 @@ services:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
-      # Crée les tables jeb_* au premier démarrage (les migrations Laravel les complètent)
-      - ./backend/jeb_schema.sql:/docker-entrypoint-initdb.d/01_jeb_schema.sql:ro
+      # Le backend applique déjà jeb_schema.sql avant les migrations.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U jeb -d jeb"]
       interval: 5s
@@ -51,8 +50,9 @@ services:
     ports:
       - "${FRONTEND_PORT:-5173}:5173"
     volumes:
-      - ./frontend/src:/app/src
-      - ./frontend/public:/app/public
+      # Partage des sources entre conteneurs, y compris sous SELinux.
+      - ./frontend/src:/app/src:ro,z
+      - ./frontend/public:/app/public:ro,z
     depends_on:
       - backend
 

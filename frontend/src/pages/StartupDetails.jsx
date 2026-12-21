@@ -2,18 +2,21 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import CardNav from "../components/CardNav";
 import { getStartup } from '../services/userStartupService';
+import { updateStartup } from '../services/startupService';
 import { useAuth } from '../hooks/useAuth';
 
 const StartupDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, loading: authLoading } = useAuth();
 
   const [startup, setStartup] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   // Options pour les champs select (même que CreateStartup)
   const legalStatusOptions = [
@@ -39,6 +42,7 @@ const StartupDetails = () => {
   ];
 
   useEffect(() => {
+    if (authLoading) return;
     if (isAuthenticated && user?.role === 'founder') {
       loadStartup();
     } else if (!isAuthenticated) {
@@ -48,21 +52,25 @@ const StartupDetails = () => {
       setError('Accès restreint aux founders uniquement.');
       setLoading(false);
     }
-  }, [id, isAuthenticated, user]);
+  }, [id, isAuthenticated, user, authLoading]);
 
   const loadStartup = async () => {
     setLoading(true);
     try {
       const result = await getStartup(id);
 
-      if (result.success) {
+      if (result.success && result.data.imported) {
+        setError("Seule l’administration peut modifier une fiche importée.");
+      } else if (result.success && result.data.founders?.some(founder => founder.id === user.id)) {
         setStartup(result.data);
         setFormData(result.data);
         setError('');
+      } else if (result.success) {
+        setError("Vous ne faites pas partie des fondateurs de cette startup.");
       } else {
         setError(result.error);
       }
-    } catch (err) {
+    } catch {
       setError('Erreur lors du chargement de la startup');
     } finally {
       setLoading(false);
@@ -79,16 +87,28 @@ const StartupDetails = () => {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    // TODO: Implémenter l'API call pour sauvegarder les modifications
-    console.log('Sauvegarde des modifications:', formData);
-
-    // Pour l'instant, on simule une réussite
-    setStartup(formData);
-    setIsEditing(false);
+    setSaving(true);
+    setSaveError('');
+    try {
+      const changes = Object.fromEntries(
+        Object.entries(formData).filter(([field, value]) => value !== startup[field])
+      );
+      if (Object.keys(changes).length) {
+        await updateStartup(startup.jeb_id, changes);
+        await loadStartup();
+      }
+      setIsEditing(false);
+    } catch (err) {
+      const validation = Object.values(err.response?.details ?? err.response?.errors ?? {}).flat();
+      setSaveError(validation.join(' ') || err.message || "Impossible d’enregistrer les modifications.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleCancel = () => {
     setFormData(startup);
+    setSaveError('');
     setIsEditing(false);
   };
 
@@ -197,23 +217,26 @@ const StartupDetails = () => {
               <div className="flex gap-2">
                 <button
                   onClick={handleCancel}
+                  disabled={saving}
                   className="border border-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   Annuler
                 </button>
                 <button
                   onClick={handleSave}
+                  disabled={saving}
                   className="bg-[#C174F2] hover:bg-[#CB90F1] text-white font-semibold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"
                 >
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  Sauvegarder
+                  {saving ? 'Enregistrement…' : 'Sauvegarder'}
                 </button>
               </div>
             )}
           </div>
 
+          {saveError && <p role="alert" className="mb-4 text-red-700">{saveError}</p>}
           {/* Contenu principal */}
           <div className="bg-white border border-gray-200 rounded-xl p-8 space-y-8">
             {/* Informations générales */}

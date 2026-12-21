@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\JebStartup;
 use App\Services\JebCacheService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -59,7 +61,8 @@ class JebDataController extends Controller
                         'image_url',
                         'created_at',
                         'updated_at'
-                    ]);
+                    ])
+                    ->selectRaw('raw_data IS NOT NULL AS imported');
 
                 // Apply filters
                 if ($sector) {
@@ -145,7 +148,8 @@ class JebDataController extends Controller
                     'created_at',
                     'updated_at'
                 ])
-                ->where('founders_data', 'LIKE', '%"id": ' . $userId . '%');
+                ->whereNull('raw_data')
+                ->whereJsonContains('founders_data', [['id' => $userId]]);
 
             // Add search functionality
             if (!empty($search)) {
@@ -204,59 +208,38 @@ class JebDataController extends Controller
                 'project_status' => 'nullable|string|max:100',
                 'projectStatus' => 'nullable|string|max:100', // camelCase version
                 'needs' => 'nullable|string|max:255',
-                // New format - founders array
-                'founders' => 'nullable|array',
-                'founders.*.userId' => 'required_with:founders|integer',
-                'founders.*.name' => 'required_with:founders|string',
-                'founders.*.email' => 'required_with:founders|email',
+                // Accept one unambiguous list of local user IDs or the legacy user_id.
+                'founders' => 'nullable|required_without:user_id|prohibits:user_id|array|list|min:1',
+                'founders.*.userId' => 'bail|required|integer|distinct|exists:jeb_users,id',
+                'founders.*.name' => 'required|string',
+                'founders.*.email' => 'required|email',
                 'founders.*.role' => 'nullable|string',
-                // Old format - single user_id (backward compatibility)
-                'user_id' => 'nullable|integer|exists:jeb_users,id'
+                'user_id' => 'bail|nullable|required_without:founders|integer|exists:jeb_users,id',
             ]);
+
+            $founders = $validatedData['founders'] ?? [['userId' => $validatedData['user_id']]];
+            $ids = array_map('intval', array_column($founders, 'userId'));
+            if (Gate::denies('manage-jeb') && $ids !== [$request->user()->id]) {
+                return response()->json(['message' => 'You can only register your own startup.'], 403);
+            }
 
             // Générer le prochain jeb_id
             $maxJebId = DB::table('jeb_startups')->max('jeb_id');
             $nextJebId = $maxJebId ? $maxJebId + 1 : 1;
 
-            // Préparer les données des fondateurs
+            // A public identity comes from the account, never from free-form fields.
+            $users = DB::table('jeb_users')->whereIn('id', $ids)
+                ->get(['id', 'firstname', 'name', 'email'])->keyBy('id');
             $foundersData = [];
-            
-            // Handle new format (founders array)
-            if (isset($validatedData['founders']) && is_array($validatedData['founders'])) {
-                foreach ($validatedData['founders'] as $founder) {
-                    // Vérifier que l'utilisateur existe
-                    $user = DB::table('jeb_users')->where('id', $founder['userId'])->first();
-                    if ($user) {
-                        $foundersData[] = [
-                            'id' => $user->id,
-                            'name' => $founder['name'],
-                            'email' => $founder['email'],
-                            'role' => $founder['role'] ?? 'Founder',
-                            'startup_id' => $nextJebId
-                        ];
-                    }
-                }
-            }
-            // Handle old format (single user_id) - backward compatibility
-            elseif (isset($validatedData['user_id'])) {
-                $user = DB::table('jeb_users')->where('id', $validatedData['user_id'])->first();
-                if ($user) {
-                    $foundersData[] = [
-                        'id' => $user->id,
-                        'name' => ($user->firstname && $user->name) ? $user->firstname . ' ' . $user->name : $user->name,
-                        'email' => $user->email,
-                        'role' => 'Founder',
-                        'startup_id' => $nextJebId
-                    ];
-                }
-            }
-
-            // Si aucun fondateur valide, on retourne une erreur
-            if (empty($foundersData)) {
-                return response()->json([
-                    'success' => false,
-                    'error' => 'Au moins un fondateur valide est requis (founders array ou user_id)'
-                ], 422);
+            foreach ($founders as $founder) {
+                $user = $users[(int) $founder['userId']];
+                $foundersData[] = [
+                    'id' => $user->id,
+                    'name' => trim($user->firstname.' '.$user->name),
+                    'email' => $user->email,
+                    'role' => $founder['role'] ?? 'Founder',
+                    'startup_id' => $nextJebId,
+                ];
             }
 
             // Préparer les données pour l'insertion
@@ -290,6 +273,7 @@ class JebDataController extends Controller
 
             // Insérer dans la base de données
             $startupId = DB::table('jeb_startups')->insertGetId($startupData);
+            JebCacheService::invalidateType('startups');
 
             // Récupérer la startup créée
             $startup = DB::table('jeb_startups')
@@ -329,8 +313,7 @@ class JebDataController extends Controller
     public function getStartup(int $startupId)
     {
         try {
-            // First try to find by jeb_id
-            $startup = DB::table('jeb_startups')
+            $details = DB::table('jeb_startups')
                 ->select([
                     'id',
                     'jeb_id',
@@ -354,38 +337,10 @@ class JebDataController extends Controller
                     'created_at',
                     'updated_at'
                 ])
-                ->where('jeb_id', $startupId)
-                ->first();
+                ->selectRaw('raw_data IS NOT NULL AS imported');
 
-            // If not found by jeb_id, try to find by regular id
-            if (!$startup) {
-                $startup = DB::table('jeb_startups')
-                    ->select([
-                        'id',
-                        'jeb_id',
-                        'name',
-                        'legal_status',
-                        'address',
-                        'email',
-                        'phone',
-                        'sector',
-                        'maturity',
-                        'website',
-                        'description',
-                        'social_media_url',
-                        'project_status',
-                        'needs',
-                        'founders_data',
-                        'has_image',
-                        'image_path',
-                        'image_url',
-                        'last_synced_at',
-                        'created_at',
-                        'updated_at'
-                    ])
-                    ->where('id', $startupId)
-                    ->first();
-            }
+            $startup = (clone $details)->where('jeb_id', $startupId)->first()
+                ?? $details->where('id', $startupId)->first();
 
             if (!$startup) {
                 return response()->json([
@@ -414,14 +369,14 @@ class JebDataController extends Controller
     public function updateStartup(Request $request, int $startupId)
     {
         try {
-            // Find startup by jeb_id or regular id
-            $startup = DB::table('jeb_startups')
-                ->where('jeb_id', $startupId)
-                ->orWhere('id', $startupId)
-                ->first();
+            // Resolve the same record as the public detail endpoint.
+            $startup = JebStartup::where('jeb_id', $startupId)->first() ?? JebStartup::find($startupId);
 
             if (!$startup) {
                 return response()->json(['error' => 'Startup not found'], 404);
+            }
+            if (Gate::denies('write-startup', $startup)) {
+                return response()->json(['message' => 'You do not own this startup.'], 403);
             }
 
             // Validate input
@@ -472,6 +427,7 @@ class JebDataController extends Controller
                 ->update(array_merge($updateData, [
                     'updated_at' => now()
                 ]));
+            JebCacheService::invalidateType('startups');
 
             return response()->json([
                 'success' => true,
@@ -509,11 +465,7 @@ class JebDataController extends Controller
     public function deleteStartup(int $startupId)
     {
         try {
-            // Find startup by jeb_id or regular id
-            $startup = DB::table('jeb_startups')
-                ->where('jeb_id', $startupId)
-                ->orWhere('id', $startupId)
-                ->first();
+            $startup = JebStartup::where('jeb_id', $startupId)->first() ?? JebStartup::find($startupId);
 
             if (!$startup) {
                 return response()->json(['error' => 'Startup not found'], 404);
@@ -526,6 +478,7 @@ class JebDataController extends Controller
 
             // Delete the startup
             DB::table('jeb_startups')->where('id', $startup->id)->delete();
+            JebCacheService::invalidateType('startups');
 
             return response()->json([
                 'success' => true,

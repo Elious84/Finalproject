@@ -1,0 +1,1060 @@
+openapi: 3.1.0
+info:
+  title: JEB Incubator
+  version: '1.0.0'
+  description: |
+    API Laravel du prototype JEB. Les écritures sous /api/jeb exigent un jeton Sanctum.
+    Les permissions sont indiquées pour chaque opération.
+    Utiliser une instance locale avec des données fictives.
+servers:
+  - url: http://localhost:8000
+    description: Docker Compose local
+security: []
+paths:
+  /up:
+    get:
+      summary: Contrôler le démarrage de Laravel
+      responses:
+        '200': {description: Application démarrée}
+        '500': {description: Erreur de démarrage}
+
+  /api/register:
+    post:
+      tags: [Compte]
+      summary: Créer un compte ou compléter un compte importé sans mot de passe
+      description: |
+        La reprise d’un compte sans mot de passe exige un rôle initial absent ou identique au rôle choisi.
+        Un jeton est émis dès l’inscription. La prochaine connexion par mot de passe exige une adresse vérifiée.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation, role]
+              properties:
+                name: {type: string, minLength: 1, maxLength: 255}
+                firstname: {type: string, maxLength: 255}
+                email: {type: string, format: email, maxLength: 255}
+                password: {type: string, minLength: 8, format: password}
+                password_confirmation: {type: string, minLength: 8, format: password, description: Doit correspondre à password.}
+                role:
+                  type: string
+                  enum: [founder, investor]
+            example: {name: Lina, email: lina@example.test, role: founder, password: DemoOnly42, password_confirmation: DemoOnly42}
+      responses:
+        '201': {$ref: '#/components/responses/Session'}
+        '422': {$ref: '#/components/responses/Validation'}
+  /api/login:
+    post:
+      tags: [Compte]
+      summary: Se connecter après vérification de l’adresse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string, format: email}
+                password: {type: string, format: password}
+            example: {email: lina@example.test, password: DemoOnly42}
+      responses:
+        '200': {$ref: '#/components/responses/Session'}
+        '422': {description: Identifiants refusés ou vérification nécessaire}
+  /api/logout:
+    post:
+      tags: [Compte]
+      summary: Révoquer tous les jetons du compte courant
+      security: [{sanctum: []}]
+      responses:
+        '200': {description: Jetons révoqués}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/email/verify/{id}/{hash}:
+    get:
+      tags: [Compte]
+      summary: Suivre le lien de vérification reçu par courriel
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+        - {name: hash, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Adresse vérifiée}
+        '400': {description: Lien invalide ou adresse déjà vérifiée}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/email/resend-verification:
+    post:
+      tags: [Compte]
+      summary: Demander un nouveau lien de vérification par adresse
+      requestBody: {$ref: '#/components/requestBodies/Email'}
+      responses:
+        '200': {description: Notification demandée}
+        '400': {description: Adresse déjà vérifiée}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Validation'}
+  /api/email/verification-notification:
+    post:
+      tags: [Compte]
+      summary: Demander une notification pour le compte courant
+      security: [{sanctum: []}]
+      responses:
+        '200': {description: Notification demandée}
+        '400': {description: Adresse déjà vérifiée}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/email/verify:
+    post:
+      tags: [Compte]
+      summary: Route de vérification authentifiée
+      description: Les paramètres de route attendus par EmailVerificationRequest sont absents. Utiliser le lien GET du courriel.
+      security: [{sanctum: []}]
+      responses:
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Requête de vérification refusée}
+  /api/forgot-password:
+    post:
+      tags: [Compte]
+      summary: Demander un lien de réinitialisation
+      requestBody: {$ref: '#/components/requestBodies/Email'}
+      responses:
+        '200': {description: Notification demandée}
+        '422': {$ref: '#/components/responses/Validation'}
+  /api/reset-password/{token}:
+    get:
+      tags: [Compte]
+      summary: Ouvrir le formulaire de réinitialisation
+      parameters:
+        - {name: token, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Formulaire Laravel
+          content:
+            text/html: {schema: {type: string}}
+  /api/reset-password:
+    post:
+      tags: [Compte]
+      summary: Choisir un nouveau mot de passe à partir du lien reçu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, token, password, password_confirmation]
+              properties:
+                email: {type: string, format: email}
+                token: {type: string}
+                password: {type: string, minLength: 8, format: password}
+                password_confirmation: {type: string, format: password}
+      responses:
+        '200': {description: Mot de passe changé}
+        '422': {$ref: '#/components/responses/Validation'}
+  /api/user:
+    get:
+      tags: [Compte]
+      summary: Obtenir le profil courant
+      security: [{sanctum: []}]
+      responses:
+        '200':
+          description: Compte courant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: {type: boolean}
+                  data:
+                    type: object
+                    properties:
+                      user: {$ref: '#/components/schemas/User'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/user/profile:
+    put:
+      tags: [Compte]
+      summary: Modifier le profil courant
+      security: [{sanctum: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {type: string, maxLength: 255}
+                firstname: {type: string, maxLength: 255}
+                email: {type: string, format: email, maxLength: 255}
+                bio: {type: string, maxLength: 1000}
+                location: {type: string, maxLength: 255}
+                phone: {type: string, maxLength: 20}
+      responses:
+        '200': {description: Profil mis à jour dans data.user}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/Validation'}
+  /api/user/avatar:
+    post:
+      tags: [Compte]
+      summary: Envoyer un avatar de 2 Mio maximum
+      security: [{sanctum: []}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [avatar]
+              properties:
+                avatar: {type: string, format: binary}
+      responses:
+        '200': {description: Avatar enregistré sous forme de data URL}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/Validation'}
+    delete:
+      tags: [Compte]
+      summary: Retirer son avatar
+      security: [{sanctum: []}]
+      responses:
+        '200': {description: Avatar retiré}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/user/password:
+    put:
+      tags: [Compte]
+      summary: Changer son mot de passe
+      security: [{sanctum: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, new_password, new_password_confirmation]
+              properties:
+                current_password: {type: string, format: password}
+                new_password: {type: string, minLength: 8, format: password}
+                new_password_confirmation: {type: string, format: password}
+      responses:
+        '200': {description: Mot de passe changé}
+        '400': {description: Mot de passe actuel incorrect}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/Validation'}
+  /api/debug/user:
+    get:
+      tags: [Compte]
+      summary: Diagnostic du compte courant
+      security: [{sanctum: []}]
+      responses:
+        '200': {description: Données du compte pour diagnostic}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /api/jeb/startups:
+    get:
+      tags: [Startups]
+      summary: Rechercher des startups par ordre alphabétique
+      parameters:
+        - {$ref: '#/components/parameters/Skip'}
+        - {$ref: '#/components/parameters/Limit'}
+        - {$ref: '#/components/parameters/Search'}
+        - {name: sector, in: query, schema: {type: string}, example: 'EdTech,FinTech'}
+        - {name: maturity, in: query, schema: {type: string}, example: 'MVP,Prototype'}
+        - {name: location, in: query, schema: {type: string}, description: Adresses séparées par des virgules}
+      responses:
+        '200':
+          description: Liste dans data
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/CatalogStartup'}}
+              example:
+                data:
+                  - {id: 12, jeb_id: 42, name: Atelier Nova, sector: EdTech, maturity: MVP, imported: false, founders: [{id: 7, name: Lina}]}
+    post:
+      tags: [Startups]
+      summary: Créer une startup
+      security: [{sanctum: []}]
+      description: |
+        L’administrateur peut associer un ou plusieurs comptes. Le fondateur peut uniquement associer son propre compte.
+        Indiquer soit user_id, soit founders avec des identifiants locaux distincts.
+        Le serveur utilise le nom et l’adresse des comptes enregistrés.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateStartup'}
+            example: {name: Atelier Nova, email: contact@nova.example.com, sector: EdTech, maturity: MVP, user_id: 7}
+      responses:
+        '201':
+          description: Fiche enregistrée
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success: {type: boolean}
+                  data: {$ref: '#/components/schemas/Startup'}
+                  message: {type: string}
+              example:
+                success: true
+                data: {id: 12, jeb_id: 42, name: Atelier Nova, founders: [{id: 7, name: Lina}]}
+                message: Startup créée avec succès
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422':
+          description: Champs ou rattachement aux comptes invalides
+          content:
+            application/json:
+              schema: {type: object}
+              example: {success: false, errors: {name: [The name field is required.]}}
+  /api/jeb/startups/{startupId}:
+    parameters:
+      - {$ref: '#/components/parameters/StartupId'}
+    get:
+      tags: [Startups]
+      summary: Rechercher par jeb_id puis par id
+      responses:
+        '200':
+          description: Fiche de la startup
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CatalogStartup'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Startups]
+      summary: Modifier une startup
+      security: [{sanctum: []}]
+      description: |
+        Accessible aux administrateurs et aux fondateurs déjà associés à la fiche locale.
+        Seuls les administrateurs peuvent modifier une fiche importée de JEB.
+        La mise à jour ne change pas les propriétaires.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {type: string, maxLength: 255}
+                email: {type: string, format: email, maxLength: 255}
+                sector: {type: string, maxLength: 255}
+                maturity: {type: string, maxLength: 100}
+                legal_status: {type: string, maxLength: 100}
+                project_status: {type: string, maxLength: 100}
+                address: {type: string, maxLength: 500}
+                phone: {type: string, maxLength: 50}
+                website: {type: string, format: uri, maxLength: 500}
+                social_media_url: {type: string, format: uri, maxLength: 500}
+                description: {type: string}
+                needs: {type: string}
+            example: {maturity: Prototype}
+      responses:
+        '200': {description: Modification enregistrée avec startup_id}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Validation'}
+    delete:
+      tags: [Startups]
+      summary: Supprimer une startup
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      responses:
+        '200': {$ref: '#/components/responses/Deleted'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/jeb/founders/{founderId}/startups:
+    get:
+      tags: [Startups]
+      summary: Lister les startups locales associées à un compte, hors imports JEB
+      parameters:
+        - {name: founderId, in: path, required: true, schema: {type: integer}, description: Identifiant local de jeb_users}
+        - {$ref: '#/components/parameters/Skip'}
+        - {$ref: '#/components/parameters/Limit'}
+        - {$ref: '#/components/parameters/Search'}
+      responses:
+        '200':
+          description: Tableau de fiches
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Startup'}}
+
+  /api/jeb/direct-messages:
+    get:
+      tags: [Messagerie]
+      summary: Lister ses fils et ses compteurs de non-lus
+      security: [{sanctum: []}]
+      responses:
+        '200':
+          description: Fils du compte courant
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Thread'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [Messagerie]
+      summary: Démarrer ou retrouver une conversation
+      security: [{sanctum: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id]
+              properties:
+                user_id: {type: integer, description: Identifiant local du destinataire}
+                initial_message: {type: string, description: Envoyé uniquement si le fil est nouveau}
+            example: {user_id: 7}
+      responses:
+        '200': {$ref: '#/components/responses/Thread'}
+        '201': {$ref: '#/components/responses/Thread'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/Validation'}
+  /api/jeb/direct-messages/{directMessageId}/messages:
+    parameters:
+      - {$ref: '#/components/parameters/ThreadId'}
+    get:
+      tags: [Messagerie]
+      summary: Lire les messages par ordre chronologique
+      description: Seuls les participants peuvent consulter ce fil.
+      security: [{sanctum: []}]
+      responses:
+        '200':
+          description: Messages
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Message'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Messagerie]
+      summary: Envoyer un message et incrémenter les non-lus
+      description: Seuls les participants peuvent envoyer un message dans ce fil.
+      security: [{sanctum: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: {type: string, minLength: 1}
+            example: {content: 'Peut-on voir une démo ?'}
+      responses:
+        '201':
+          description: Message envoyé
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Message'}
+              example: {id: 5, direct_message_id: 3, sender_id: 8, receiver_id: 7, content: 'Peut-on voir une démo ?'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Validation'}
+  /api/jeb/direct-messages/{directMessageId}/read:
+    post:
+      tags: [Messagerie]
+      summary: Marquer un fil comme lu
+      description: Un participant peut réinitialiser uniquement son propre compteur.
+      security: [{sanctum: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ThreadId'}
+      responses:
+        '200': {description: Demande traitée}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/jeb/news:
+    get:
+      tags: [Actualités]
+      summary: Lister les articles
+      parameters:
+        - {$ref: '#/components/parameters/Skip'}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200': {$ref: '#/components/responses/List'}
+    post:
+      tags: [Actualités]
+      summary: Créer un article
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      requestBody: {$ref: '#/components/requestBodies/CreateNews'}
+      responses:
+        '201': {$ref: '#/components/responses/Saved'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/Validation'}
+  /api/jeb/news/{newsId}:
+    parameters:
+      - {name: newsId, in: path, required: true, description: id local en lecture et jeb_id en écriture, schema: {type: integer}}
+    get:
+      tags: [Actualités]
+      summary: Consulter un article
+      responses:
+        '200': {$ref: '#/components/responses/Item'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Actualités]
+      summary: Modifier un article
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      requestBody: {$ref: '#/components/requestBodies/UpdateNews'}
+      responses:
+        '200': {$ref: '#/components/responses/Saved'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Validation'}
+    delete:
+      tags: [Actualités]
+      summary: Supprimer un article
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      responses:
+        '200': {$ref: '#/components/responses/Deleted'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/jeb/events:
+    get:
+      tags: [Événements]
+      summary: Lister les événements
+      parameters:
+        - {$ref: '#/components/parameters/Skip'}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200': {$ref: '#/components/responses/List'}
+    post:
+      tags: [Événements]
+      summary: Créer un événement
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      requestBody: {$ref: '#/components/requestBodies/CreateEvent'}
+      responses:
+        '201': {$ref: '#/components/responses/Saved'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/Validation'}
+  /api/jeb/events/{eventId}:
+    parameters:
+      - {name: eventId, in: path, required: true, description: jeb_id puis id local pour la suppression, schema: {type: integer}}
+    get:
+      tags: [Événements]
+      summary: Consulter un événement
+      responses:
+        '200': {$ref: '#/components/responses/Item'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Événements]
+      summary: Modifier un événement
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      requestBody: {$ref: '#/components/requestBodies/UpdateEvent'}
+      responses:
+        '200': {$ref: '#/components/responses/Saved'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Validation'}
+    delete:
+      tags: [Événements]
+      summary: Supprimer un événement
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      responses:
+        '200': {$ref: '#/components/responses/Deleted'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/jeb/users:
+    get:
+      tags: [Annuaire]
+      summary: Lister les utilisateurs
+      parameters:
+        - {$ref: '#/components/parameters/Skip'}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200': {$ref: '#/components/responses/List'}
+  /api/jeb/users/{userId}:
+    parameters:
+      - {name: userId, in: path, required: true, description: jeb_id, schema: {type: integer}}
+    get:
+      tags: [Annuaire]
+      summary: Consulter un utilisateur
+      responses:
+        '200': {$ref: '#/components/responses/Item'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Annuaire]
+      summary: Modifier un utilisateur
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      requestBody: {$ref: '#/components/requestBodies/UpdateUser'}
+      responses:
+        '200': {$ref: '#/components/responses/Saved'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Validation'}
+  /api/jeb/users/email/{email}:
+    get:
+      tags: [Annuaire]
+      summary: Retrouver un utilisateur par adresse
+      parameters:
+        - {name: email, in: path, required: true, schema: {type: string, format: email}}
+      responses:
+        '200': {$ref: '#/components/responses/Item'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/jeb/investors:
+    get:
+      tags: [Annuaire]
+      summary: Lister les investisseurs
+      parameters:
+        - {$ref: '#/components/parameters/Skip'}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200': {$ref: '#/components/responses/List'}
+  /api/jeb/investors/{investorId}:
+    parameters:
+      - {name: investorId, in: path, required: true, description: jeb_id, schema: {type: integer}}
+    get:
+      tags: [Annuaire]
+      summary: Consulter un investisseur
+      responses:
+        '200': {$ref: '#/components/responses/Item'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/jeb/partners:
+    get:
+      tags: [Annuaire]
+      summary: Lister les partenaires
+      parameters:
+        - {$ref: '#/components/parameters/Skip'}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200': {$ref: '#/components/responses/List'}
+  /api/jeb/partners/{partnerId}:
+    parameters:
+      - {name: partnerId, in: path, required: true, description: jeb_id, schema: {type: integer}}
+    get:
+      tags: [Annuaire]
+      summary: Consulter un partenaire
+      responses:
+        '200': {$ref: '#/components/responses/Item'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/jeb/images/founders/{startupId}/{founderId}:
+    get:
+      tags: [Images]
+      summary: Lire depuis JEB l’image d’un fondateur
+      parameters:
+        - {$ref: '#/components/parameters/StartupId'}
+        - {name: founderId, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {$ref: '#/components/responses/Image'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/ImageError'}
+  /api/jeb/images/download/founders/{startupId}/{founderId}:
+    post:
+      tags: [Images]
+      summary: Enregistrer sur le disque public l’image d’un fondateur
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      parameters:
+        - {$ref: '#/components/parameters/StartupId'}
+        - {name: founderId, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {$ref: '#/components/responses/Downloaded'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/ImageError'}
+  /api/jeb/images/news/{newsId}:
+    get:
+      tags: [Images]
+      summary: Lire depuis JEB l’image d’un article
+      parameters:
+        - {name: newsId, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {$ref: '#/components/responses/Image'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/ImageError'}
+  /api/jeb/images/download/news/{newsId}:
+    post:
+      tags: [Images]
+      summary: Enregistrer sur le disque public l’image d’un article
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      parameters:
+        - {name: newsId, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {$ref: '#/components/responses/Downloaded'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/ImageError'}
+  /api/jeb/images/events/{eventId}:
+    get:
+      tags: [Images]
+      summary: Lire depuis JEB l’image d’un événement
+      parameters:
+        - {name: eventId, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {$ref: '#/components/responses/Image'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/ImageError'}
+  /api/jeb/images/download/events/{eventId}:
+    post:
+      tags: [Images]
+      summary: Enregistrer sur le disque public l’image d’un événement
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      parameters:
+        - {name: eventId, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {$ref: '#/components/responses/Downloaded'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/ImageError'}
+  /api/jeb/images/users/{userId}:
+    get:
+      tags: [Images]
+      summary: Lire depuis JEB l’image d’un utilisateur
+      parameters:
+        - {name: userId, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {$ref: '#/components/responses/Image'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/ImageError'}
+  /api/jeb/images/download/users/{userId}:
+    post:
+      tags: [Images]
+      summary: Enregistrer sur le disque public l’image d’un utilisateur
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      parameters:
+        - {name: userId, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {$ref: '#/components/responses/Downloaded'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/ImageError'}
+  /api/jeb/images/investors/{investorId}:
+    get:
+      tags: [Images]
+      summary: Lire depuis JEB l’image d’un investisseur
+      parameters:
+        - {name: investorId, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {$ref: '#/components/responses/Image'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/ImageError'}
+  /api/jeb/images/download/investors/{investorId}:
+    post:
+      tags: [Images]
+      summary: Enregistrer sur le disque public l’image d’un investisseur
+      security: [{sanctum: []}]
+      description: Réservé aux administrateurs.
+      parameters:
+        - {name: investorId, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {$ref: '#/components/responses/Downloaded'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/ImageError'}
+  /api/contact:
+    post:
+      tags: [Contact]
+      summary: Contacter l’incubateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, message]
+              properties:
+                name: {type: string, maxLength: 255}
+                email: {type: string, format: email, maxLength: 255}
+                message: {type: string, maxLength: 5000}
+      responses:
+        '200': {description: Message et confirmation traités par le pilote de courriel}
+        '422': {$ref: '#/components/responses/Validation'}
+        '500': {description: Échec de l’envoi}
+
+components:
+  securitySchemes:
+    sanctum:
+      type: http
+      scheme: bearer
+      description: Jeton Laravel Sanctum de la session
+  parameters:
+    Skip:
+      name: skip
+      in: query
+      schema: {type: integer, default: 0}
+    Limit:
+      name: limit
+      in: query
+      schema: {type: integer, default: 100}
+    Search:
+      name: search
+      in: query
+      schema: {type: string}
+      description: Motif recherché dans le nom, la description ou le secteur
+    StartupId:
+      name: startupId
+      in: path
+      required: true
+      schema: {type: integer}
+    ThreadId:
+      name: directMessageId
+      in: path
+      required: true
+      schema: {type: integer}
+  requestBodies:
+    Email:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [email]
+            properties:
+              email: {type: string, format: email}
+    CreateNews:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CreateNews'}
+        multipart/form-data:
+          schema: {$ref: '#/components/schemas/CreateNews'}
+    UpdateNews:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/NewsFields'}
+        multipart/form-data:
+          schema: {$ref: '#/components/schemas/NewsFields'}
+    CreateEvent:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CreateEvent'}
+        multipart/form-data:
+          schema: {$ref: '#/components/schemas/CreateEvent'}
+    UpdateEvent:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/EventFields'}
+        multipart/form-data:
+          schema: {$ref: '#/components/schemas/EventFields'}
+    UpdateUser:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name: {type: string, maxLength: 255}
+              firstname: {type: string, maxLength: 255}
+              email: {type: string, format: email, maxLength: 255}
+              role: {type: string, maxLength: 50}
+  schemas:
+    User:
+      type: object
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        firstname: {type: [string, 'null']}
+        email: {type: [string, 'null']}
+        role: {type: [string, 'null']}
+    CreateStartup:
+      type: object
+      required: [name, email, sector, maturity]
+      oneOf:
+        - required: [user_id]
+        - required: [founders]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 255}
+        email: {type: string, format: email, maxLength: 255}
+        sector: {type: string, minLength: 1, maxLength: 100}
+        maturity: {type: string, minLength: 1, maxLength: 100}
+        legal_status: {type: string, maxLength: 50}
+        project_status: {type: string, maxLength: 100}
+        address: {type: string}
+        phone: {type: string, maxLength: 50}
+        website: {type: string, format: uri}
+        social_media_url: {type: string, format: uri}
+        description: {type: string}
+        needs: {type: string, maxLength: 255}
+        user_id: {type: integer, description: Identifiant local du compte fondateur}
+        founders:
+          type: array
+          minItems: 1
+          description: Chaque userId doit viser un compte existant et être unique dans la liste.
+          items:
+            type: object
+            required: [userId, name, email]
+            properties:
+              userId: {type: integer}
+              name: {type: string}
+              email: {type: string, format: email}
+              role: {type: string}
+    CatalogStartup:
+      allOf:
+        - {$ref: '#/components/schemas/Startup'}
+        - type: object
+          required: [imported]
+          properties:
+            imported:
+              type: boolean
+              description: Si la valeur est vraie, les identifiants des fondateurs sont externes et seule l’administration peut modifier la fiche.
+    Startup:
+      type: object
+      properties:
+        id: {type: integer}
+        jeb_id: {type: integer}
+        name: {type: string}
+        email: {type: [string, 'null']}
+        sector: {type: [string, 'null']}
+        maturity: {type: [string, 'null']}
+        founders:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: integer}
+              name: {type: string}
+              email: {type: string}
+              role: {type: string}
+    Thread:
+      type: object
+      properties:
+        id: {type: integer}
+        user1_id: {type: integer}
+        user2_id: {type: integer}
+        user2:
+          description: Interlocuteur dans le résultat de la liste
+          anyOf:
+            - {$ref: '#/components/schemas/User'}
+            - {type: 'null'}
+        unread_count: {type: integer}
+        last_message: {type: [object, 'null']}
+    Message:
+      type: object
+      properties:
+        id: {type: integer}
+        direct_message_id: {type: integer}
+        sender_id: {type: integer}
+        receiver_id: {type: integer}
+        content: {type: string}
+        created_at: {type: [string, 'null']}
+    CreateNews:
+      allOf:
+        - {$ref: '#/components/schemas/NewsFields'}
+        - {type: object, required: [title]}
+    NewsFields:
+      type: object
+      properties:
+        title: {type: string, maxLength: 255}
+        content: {type: string}
+        news_date: {type: string, format: date}
+        location: {type: string, maxLength: 255}
+        category: {type: string, maxLength: 100}
+        startup_id: {type: integer}
+        image: {$ref: '#/components/schemas/Upload'}
+    CreateEvent:
+      allOf:
+        - {$ref: '#/components/schemas/EventFields'}
+        - {type: object, required: [name]}
+    EventFields:
+      type: object
+      properties:
+        name: {type: string, maxLength: 255}
+        description: {type: string}
+        event_date: {type: string, format: date-time}
+        location: {type: string, maxLength: 255}
+        event_type: {type: string, maxLength: 100}
+        target_audience: {type: string, maxLength: 255}
+        image: {$ref: '#/components/schemas/Upload'}
+    Upload:
+      type: string
+      format: binary
+      description: Uniquement en multipart. Image JPEG, PNG, GIF ou WebP de 5 Mio maximum.
+  responses:
+    Session:
+      description: Compte et jeton Sanctum
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: {type: boolean}
+              data:
+                type: object
+                properties:
+                  token: {type: string}
+                  user: {$ref: '#/components/schemas/User'}
+    Thread:
+      description: Fil de conversation
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Thread'}
+    Item:
+      description: Objet JSON
+      content:
+        application/json:
+          schema: {type: object}
+    List:
+      description: Tableau JSON
+      content:
+        application/json:
+          schema: {type: array, items: {type: object}}
+    Saved:
+      description: Fiche enregistrée
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: {type: boolean}
+              data: {type: object}
+    Deleted:
+      description: Fiche supprimée
+    Image:
+      description: Image renvoyée par le service JEB
+      content:
+        'image/*':
+          schema: {type: string, format: binary}
+    Downloaded:
+      description: Image téléchargée
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              filename: {type: string}
+              url: {type: string}
+              size: {type: integer}
+    ImageError:
+      description: Échec de la requête JEB, de sa configuration ou du stockage
+    Validation:
+      description: Champs invalides ou incomplets
+    NotFound:
+      description: Ressource introuvable
+    Unauthorized:
+      description: Jeton Sanctum absent ou invalide
+    Forbidden:
+      description: Droits insuffisants pour cette opération

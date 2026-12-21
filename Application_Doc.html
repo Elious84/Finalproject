@@ -1,378 +1,100 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Routes Documentation - JEB Incubator</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-            background: #f8f9fa;
-        }
-
-        .container {
-            background: white;
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
-        }
-
-        h1 {
-            color: #2c3e50;
-            text-align: center;
-            border-bottom: 3px solid #3498db;
-            padding-bottom: 15px;
-            margin-bottom: 30px;
-        }
-
-        h2 {
-            color: #34495e;
-            border-left: 4px solid #3498db;
-            padding-left: 15px;
-            margin-top: 40px;
-        }
-
-        h3 {
-            color: #2980b9;
-            margin-top: 30px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 1px 10px rgba(0,0,0,0.1);
-        }
-
-        th, td {
-            padding: 15px;
-            text-align: left;
-            border-bottom: 1px solid #e9ecef;
-        }
-
-        th {
-            background: #3498db;
-            color: white;
-            font-weight: 600;
-        }
-
-        tr:hover {
-            background: #f8f9fa;
-        }
-
-        .access-badge {
-            padding: 4px 8px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .public { background: #d4edda; color: #155724; }
-        .authenticated { background: #fff3cd; color: #856404; }
-        .founder { background: #cce5ff; color: #004085; }
-        .admin { background: #f8d7da; color: #721c24; }
-
-        /* Modal styles */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0,0,0,0.9);
-            cursor: pointer;
-        }
-
-        .modal-content {
-            margin: auto;
-            display: block;
-            max-width: 90%;
-            max-height: 90%;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-        }
-
-        .close {
-            position: absolute;
-            top: 15px;
-            right: 35px;
-            color: #f1f1f1;
-            font-size: 40px;
-            font-weight: bold;
-            cursor: pointer;
-            z-index: 1001;
-            transition: color 0.3s;
-        }
-
-        .close:hover,
-        .close:focus {
-            color: #bbb;
-            text-decoration: none;
-        }
-
-        .screenshot-img {
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border-radius: 8px;
-            border: 2px solid #e9ecef;
-        }
-
-        .screenshot-img:hover {
-            transform: scale(1.05);
-            border-color: #3498db;
-            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
-        }
-
-        .caption {
-            margin: auto;
-            display: block;
-            width: 80%;
-            max-width: 700px;
-            text-align: center;
-            color: #ccc;
-            padding: 20px 0;
-            font-size: 18px;
-            background: rgba(0,0,0,0.7);
-            border-radius: 8px;
-            margin-top: 20px;
-        }
-
-        .page-section {
-            margin: 40px 0;
-            padding: 20px;
-            border-radius: 10px;
-            border-left: 5px solid #3498db;
-            background: #f8f9fa;
-        }
-
-        .functionality {
-            font-size: 14px;
-            color: #6c757d;
-        }
-
-        .route-path {
-            font-family: 'Courier New', monospace;
-            background: #e9ecef;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 12px;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>JEB Incubator · Parcours en images</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0 auto; max-width: 72rem; padding: 1.5rem; font: 1rem/1.6 system-ui, sans-serif; color: #21172d; background: #faf9fc }
+    header { padding: 2rem 0 1rem; border-bottom: 1px solid #ddd4e6 }
+    h1, h2 { line-height: 1.15; letter-spacing: -.025em }
+    h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin: 0 }
+    h2 { margin: 2.25rem 0 .75rem }
+    p { max-width: 70ch }
+    a { color: #60328b; text-underline-offset: .15rem }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem }
+    code { font-size: .95em }
+    section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(25rem, 100%), 1fr)); gap: 1.25rem }
+    figure { margin: 0; overflow: hidden; border-radius: .65rem; background: white; border: 1px solid #ddd4e6; break-inside: avoid }
+    img { width: 100%; display: block; aspect-ratio: 1854/1168 }
+    figcaption { padding: 1rem; border-top: 1px solid #eee8f3 }
+    footer { margin-top: 2rem; border-top: 1px solid #ddd4e6; padding-top: 1rem }
+    @media print { body { padding: 0 } nav { display: none } h2 { break-after: avoid } }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🚀 User Routes Documentation - JEB Incubator</h1>
+  <header>
+    <h1>JEB Incubator</h1>
+    <p>Parcours en images. Sélectionnez une capture pour l’ouvrir en grand. Les exemples proviennent du dépôt et peuvent différer de vos données locales.</p>
+    <nav aria-label="Parcours">
+      <a href="#demo">Publier</a>
+      <a href="#investisseur">Trouver et contacter</a>
+      <a href="#admin">Administrer</a>
+      <a href="#decouvrir">Découvrir</a>
+    </nav>
+  </header>
+  <main>
+    <h2 id="demo">1. Publier une startup</h2>
+    <p>Utilisez des comptes vérifiés et des données fictives. Le catalogue est public. Les conversations sont réservées à leurs participants.</p>
+    <section aria-label="Parcours du fondateur">
+      <figure>
+        <a href="images/login.png"><img src="images/login.png" alt="Formulaire de connexion"></a>
+        <figcaption><strong>Connexion</strong> · <code>/login</code><br>Connectez-vous avec le compte fondateur. La connexion ouvre la page d’accueil.</figcaption>
+      </figure>
+      <figure>
+        <a href="images/startup-create.png"><img src="images/startup-create.png" alt="Champs de la nouvelle startup"></a>
+        <figcaption><strong>Création</strong> · <code>/startup/create</code><br>Indiquez un nom, un secteur, un niveau de maturité et une adresse de contact. Validez avec <b>Create Startup</b>.</figcaption>
+      </figure>
+    </section>
 
-        <div class="page-section">
-            <h2>📋 Overview</h2>
-            <p>JEB Incubator is a startup incubation platform that manages three main user types with different access levels:</p>
-            <ul>
-                <li><strong>🔧 Admin</strong>: Complete access to all administrative features</li>
-                <li><strong>👤 Founder</strong>: Startup creators with access to project management</li>
-                <li><strong>💰 Investor</strong>: Investors with access to consultation and messaging</li>
-            </ul>
-        </div>
+    <h2 id="investisseur">2. Trouver le projet et écrire au fondateur</h2>
+    <section aria-label="Fiches et catalogue">
+      <figure>
+        <a href="images/startup.png"><img src="images/startup.png" alt="Liste personnelle des startups du fondateur" loading="lazy"></a>
+        <figcaption><strong>Fondateur</strong> · <code>/startup</code><br>Ouvrez votre fiche dans la liste personnelle, modifiez sa description et enregistrez. Rechargez la page pour vérifier le changement.</figcaption>
+      </figure>
+      <figure>
+        <a href="images/project_catalog.png"><img src="images/project_catalog.png" alt="Cartes de projets et filtres de recherche" loading="lazy"></a>
+        <figcaption><strong>Investisseur</strong> · <code>/projects-catalog</code><br>Dans un second profil, choisissez le secteur et la maturité du nouveau projet. Cliquez sur <b>Contacter</b> à côté du nom du fondateur.</figcaption>
+      </figure>
+    </section>
+    <p>Ouvrez le fil et envoyez un message. Dans le profil du fondateur, ouvrez <code>/messages</code>, observez le nombre de messages non lus, puis ouvrez le fil pour répondre.</p>
 
-        <h2>📸 Site Screenshots & Access Control</h2>
+    <h2 id="admin">3. Administrer les contenus</h2>
+    <section aria-label="Administration et articles">
+      <figure>
+        <a href="images/admin_dashboard.png"><img src="images/admin_dashboard.png" alt="Tableau de bord d’administration" loading="lazy"></a>
+        <figcaption><strong>Tableau de bord</strong> · <code>/admin</code><br>Avec le compte administrateur, ouvrez les listes de startups, d’actualités, d’événements et d’utilisateurs.</figcaption>
+      </figure>
+      <figure>
+        <a href="images/catalog-news.png"><img src="images/catalog-news.png" alt="Catalogue des articles" loading="lazy"></a>
+        <figcaption><strong>Actualités</strong> · <code>/news-catalog</code><br>Retrouvez un article après sa modification dans <code>/admin/news</code>.</figcaption>
+      </figure>
+    </section>
 
-        <h3>🌍 Public Pages (All Users)</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>Page</th>
-                    <th>Access</th>
-                    <th>Screenshot</th>
-                    <th>Functionality</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td><strong>Homepage</strong> <span class="route-path">/</span></td>
-                    <td><span class="access-badge public">🌐 Everyone</span></td>
-                    <td><img src="./images/homepage.png" width="200" class="screenshot-img" onclick="openModal('./images/homepage.png', 'Homepage - Main landing page with hero section, projects showcase, and navigation menu')" alt="Homepage"></td>
-                    <td><strong>Landing Page</strong><br><span class="functionality">Hero section, project showcase, company presentation, navigation to other sections</span></td>
-                </tr>
-                <tr>
-                    <td><strong>Login</strong> <span class="route-path">/login</span></td>
-                    <td><span class="access-badge public">🌐 Everyone</span></td>
-                    <td><img src="./images/login.png" width="200" class="screenshot-img" onclick="openModal('./images/login.png', 'Login Page - User authentication for all roles (Admin, Founder, Investor)')" alt="Login"></td>
-                    <td><strong>Authentication</strong><br><span class="functionality">Email/password login for all user types, role-based redirection after login</span></td>
-                </tr>
-                <tr>
-                    <td><strong>About</strong> <span class="route-path">/about</span></td>
-                    <td><span class="access-badge public">🌐 Everyone</span></td>
-                    <td><img src="./images/about.png" width="200" class="screenshot-img" onclick="openModal('./images/about.png', 'About Page - JEB Incubator mission, team presentation, and company values')" alt="About"></td>
-                    <td><strong>Company Info</strong><br><span class="functionality">JEB Incubator mission, team presentation, company values and history</span></td>
-                </tr>
-            </tbody>
-        </table>
-
-        <h3>👥 Authenticated User Pages (All Roles)</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>Page</th>
-                    <th>Access</th>
-                    <th>Screenshot</th>
-                    <th>Functionality</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td><strong>Projects Catalog</strong> <span class="route-path">/projects-catalog</span></td>
-                    <td><span class="access-badge authenticated">🔒 All Users</span></td>
-                    <td><img src="./images/project_catalog.png" width="200" class="screenshot-img" onclick="openModal('./images/project_catalog.png', 'Projects Catalog - Browse and filter startup projects with detailed information')" alt="Projects Catalog"></td>
-                    <td><strong>Browse Startups</strong><br><span class="functionality">Filter and search startup projects, view basic information, access to detailed views</span></td>
-                </tr>
-                <tr>
-                    <td><strong>News Catalog</strong> <span class="route-path">/news-catalog</span></td>
-                    <td><span class="access-badge authenticated">🔒 All Users</span></td>
-                    <td><img src="./images/catalog-news.png" width="200" class="screenshot-img" onclick="openModal('./images/catalog-news.png', 'News Catalog - Latest incubator news, industry updates, and success stories')" alt="News Catalog"></td>
-                    <td><strong>News & Articles</strong><br><span class="functionality">Latest incubator news, industry updates, success stories, press releases</span></td>
-                </tr>
-                <tr>
-                    <td><strong>Events Calendar</strong> <span class="route-path">/events-calendar</span></td>
-                    <td><span class="access-badge authenticated">🔒 All Users</span></td>
-                    <td><img src="./images/events-calendar.png" width="200" class="screenshot-img" onclick="openModal('./images/events-calendar.png', 'Events Calendar - Upcoming workshops, networking events, and investor meetups')" alt="Events Calendar"></td>
-                    <td><strong>Event Management</strong><br><span class="functionality">Upcoming workshops, networking events, investor meetups, registration system</span></td>
-                </tr>
-            </tbody>
-        </table>
-
-        <h3>🚀 Founder & Admin Pages</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>Page</th>
-                    <th>Access</th>
-                    <th>Screenshot</th>
-                    <th>Functionality</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td><strong>Startups Management</strong> <span class="route-path">/startup</span></td>
-                    <td><span class="access-badge founder">👤 Founder + 🔧 Admin</span></td>
-                    <td><img src="./images/startup.png" width="200" class="screenshot-img" onclick="openModal('./images/startup.png', 'Startups Management - Dashboard for founders and admins to manage startup projects')" alt="Startups Management"></td>
-                    <td><strong>Startup Dashboard</strong><br><span class="functionality">View owned startups, edit existing projects, track progress and metrics</span></td>
-                </tr>
-                <tr>
-                    <td><strong>Create Startup</strong> <span class="route-path">/startup/create</span></td>
-                    <td><span class="access-badge founder">👤 Founder + 🔧 Admin</span></td>
-                    <td><img src="./images/startup-create.png" width="200" class="screenshot-img" onclick="openModal('./images/startup-create.png', 'Create Startup - Form for founders and admins to register new startup projects')" alt="Create Startup"></td>
-                    <td><strong>Project Creation</strong><br><span class="functionality">Complete startup registration form, upload documents, set funding goals</span></td>
-                </tr>
-            </tbody>
-        </table>
-
-        <h3>🔧 Admin Only Pages</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>Page</th>
-                    <th>Access</th>
-                    <th>Screenshot</th>
-                    <th>Functionality</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td><strong>Admin Dashboard</strong> <span class="route-path">/admin</span></td>
-                    <td><span class="access-badge admin">🔧 Admin Only</span></td>
-                    <td><img src="./images/admin_dashboard.png" width="200" class="screenshot-img" onclick="openModal('./images/admin_dashboard.png', 'Admin Dashboard - Administrative control panel with system statistics and management tools')" alt="Admin Dashboard"></td>
-                    <td><strong>Administrative Control</strong><br><span class="functionality">System statistics, user management, content moderation, platform analytics</span></td>
-                </tr>
-            </tbody>
-        </table>
-
-        <div class="page-section">
-            <h2>🎯 Navigation Instructions</h2>
-            <ol>
-                <li><strong>Start Application</strong>: <code>cd frontend && npm run dev</code></li>
-                <li><strong>Access URL</strong>: <a href="http://localhost:5173" target="_blank">http://localhost:5173</a></li>
-                <li><strong>View Screenshots</strong>: Click on any image above to view it in full size</li>
-                <li><strong>Test Accounts</strong>: Contact admin for test credentials for each role</li>
-            </ol>
-        </div>
-
-        <div class="page-section">
-            <h2>🔒 Access Control Summary</h2>
-            <ul>
-                <li><strong>🌐 Public Access</strong>: Homepage, Login, About - No authentication required</li>
-                <li><strong>🔒 Authenticated Access</strong>: Projects, News, Events, Messages, Profile - Login required</li>
-                <li><strong>👤 Founder Privileges</strong>: Startup management and creation capabilities</li>
-                <li><strong>💰 Investor Privileges</strong>: Browse and contact founders for investment opportunities</li>
-                <li><strong>🔧 Admin Privileges</strong>: Complete platform control and user management</li>
-            </ul>
-        </div>
-    </div>
-
-    <!-- Modal HTML -->
-    <div id="imageModal" class="modal">
-        <span class="close" onclick="closeModal()">&times;</span>
-        <img class="modal-content" id="modalImage">
-        <div id="caption" class="caption"></div>
-    </div>
-
-    <script>
-        function openModal(imgSrc, caption) {
-            var modal = document.getElementById("imageModal");
-            var modalImg = document.getElementById("modalImage");
-            var captionText = document.getElementById("caption");
-
-            modal.style.display = "block";
-            modalImg.src = imgSrc;
-            captionText.innerHTML = caption;
-
-            // Prevent body scroll when modal is open
-            document.body.style.overflow = "hidden";
-        }
-
-        function closeModal() {
-            var modal = document.getElementById("imageModal");
-            modal.style.display = "none";
-            document.body.style.overflow = "auto";
-        }
-
-        // Close modal when clicking outside the image
-        document.addEventListener('DOMContentLoaded', function() {
-            var modal = document.getElementById("imageModal");
-            if (modal) {
-                modal.onclick = function(event) {
-                    if (event.target == modal) {
-                        closeModal();
-                    }
-                }
-            }
-
-            // Close modal with Escape key
-            document.addEventListener('keydown', function(event) {
-                if (event.key === 'Escape') {
-                    closeModal();
-                }
-            });
-        });
-
-        // Add loading effect
-        document.querySelectorAll('.screenshot-img').forEach(img => {
-            img.addEventListener('load', function() {
-                this.style.opacity = '1';
-            });
-        });
-    </script>
+    <h2 id="decouvrir">Pages publiques</h2>
+    <section aria-label="Découverte">
+      <figure>
+        <a href="images/homepage.png"><img src="images/homepage.png" alt="Accueil de l’incubateur" loading="lazy"></a>
+        <figcaption><strong>Accueil</strong> · <code>/</code></figcaption>
+      </figure>
+      <figure>
+        <a href="images/about.png"><img src="images/about.png" alt="Présentation de l’incubateur" loading="lazy"></a>
+        <figcaption><strong>Présentation</strong> · <code>/about</code></figcaption>
+      </figure>
+      <figure>
+        <a href="images/events-calendar.png"><img src="images/events-calendar.png" alt="Calendrier des événements" loading="lazy"></a>
+        <figcaption><strong>Calendrier</strong> · <code>/events-calendar</code></figcaption>
+      </figure>
+    </section>
+  </main>
+  <footer>
+    <nav aria-label="Guides Markdown">
+      <a href="Application_Doc.md">Guide utilisateur</a>
+      <a href="Key_User_Journeys.md">Scénario et cas d’erreur</a>
+      <a href="Documentation_API.md">Référence API</a>
+    </nav>
+  </footer>
 </body>
 </html>

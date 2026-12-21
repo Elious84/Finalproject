@@ -38,6 +38,7 @@ export const getStartups = async (filters = {}, skipCache = false) => {
 
     return formattedStartups.map(startup => ({
       id: startup.id,
+      imported: startup.imported,
       jebId: startup.jeb_id || startup.id,
       name: startup.name || startup.startup_name || "Nom non disponible",
       description: startup.description || "Description non disponible",
@@ -96,6 +97,7 @@ export const getStartupById = async (id, skipCache = false) => {
     // Formatage des données comme dans l'exemple de votre collègue
     return {
       id: data.id || id,
+      imported: data.imported,
       jebId: data.jeb_id || data.id,
       name: data.name || data.startup_name || "",
       description: data.description || "",

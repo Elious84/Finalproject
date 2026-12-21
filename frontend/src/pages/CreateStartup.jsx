@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CardNav from "../components/CardNav";
 import { useAuth } from '../hooks/useAuth';
-import { createStartup } from '../services/userStartupService';
+import { createStartup } from '../services/startupService';
 
 const CreateStartup = () => {
   const navigate = useNavigate();
@@ -62,29 +62,11 @@ const CreateStartup = () => {
     setError('');
 
     try {
-      // Ajouter l'ID de l'utilisateur aux données
-      const startupDataWithUser = {
-        ...formData,
-        user_id: user.id
-      };
-
-      console.log('Création de startup avec données:', startupDataWithUser);
-
-      const result = await createStartup(startupDataWithUser);
-
-      if (result.success) {
-        console.log('Startup créée:', result.data);
-        navigate('/startup');
-      } else {
-        setError(result.error || 'Error creating startup');
-        if (result.errors) {
-          console.error('Validation errors:', result.errors);
-        }
-      }
-
+      await createStartup({ ...formData, user_id: user.id });
+      navigate('/startup');
     } catch (err) {
-      console.error('Startup creation error:', err);
-      setError('Error creating startup');
+      const validation = Object.values(err.response?.errors ?? {}).flat().join(' ');
+      setError(validation || err.message || 'Error creating startup');
     } finally {
       setLoading(false);
     }

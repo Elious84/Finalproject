@@ -3,13 +3,13 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\JebImageController;
 use App\Http\Controllers\Api\JebDataController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\JebMessageController;
 
 // Handle CORS preflight requests
 Route::options('{any}', function (Request $request) {
@@ -45,9 +45,6 @@ Route::prefix('jeb')->group(function () {
     Route::get('/startups', [JebDataController::class, 'getStartups']);
     Route::get('/startups/{startupId}', [JebDataController::class, 'getStartup']);
     Route::get('/founders/{founderId}/startups', [JebDataController::class, 'getStartupsByFounder']);
-    Route::post('/startups', [JebDataController::class, 'createStartup']);
-    Route::put('/startups/{startupId}', [JebDataController::class, 'updateStartup']);
-    Route::delete('/startups/{startupId}', [JebDataController::class, 'deleteStartup']);
 
     // Investors
     Route::get('/investors', [JebDataController::class, 'getInvestors']);
@@ -60,22 +57,15 @@ Route::prefix('jeb')->group(function () {
     // News
     Route::get('/news', [JebDataController::class, 'getNews']);
     Route::get('/news/{newsId}', [JebDataController::class, 'getNewsItem']);
-    Route::post('/news', [JebDataController::class, 'createNews']);
-    Route::post('/news/{newsId}', [JebDataController::class, 'updateNews']);
-    Route::delete('/news/{newsId}', [JebDataController::class, 'deleteNews']);
 
     // Events
     Route::get('/events', [JebDataController::class, 'getEvents']);
     Route::get('/events/{eventId}', [JebDataController::class, 'getEvent']);
-    Route::post('/events', [JebDataController::class, 'createEvent']);
-    Route::post('/events/{eventId}', [JebDataController::class, 'updateEvent']);
-    Route::delete('/events/{eventId}', [JebDataController::class, 'deleteEvent']);
 
     // Users
     Route::get('/users', [JebDataController::class, 'getUsers']);
     Route::get('/users/{userId}', [JebDataController::class, 'getUser']);
     Route::get('/users/email/{email}', [JebDataController::class, 'getUserByEmail']);
-    Route::post('/users/{userId}', [JebDataController::class, 'updateUser']);
 });
 
 // JEB API Image routes (public access)
@@ -86,13 +76,6 @@ Route::prefix('jeb/images')->group(function () {
     Route::get('/news/{newsId}', [JebImageController::class, 'getNewsImage']);
     Route::get('/events/{eventId}', [JebImageController::class, 'getEventImage']);
     Route::get('/users/{userId}', [JebImageController::class, 'getUserImage']);
-
-    // Download images to local storage
-    Route::post('/download/founders/{startupId}/{founderId}', [JebImageController::class, 'downloadFounderImage']);
-    Route::post('/download/investors/{investorId}', [JebImageController::class, 'downloadInvestorImage']);
-    Route::post('/download/news/{newsId}', [JebImageController::class, 'downloadNewsImage']);
-    Route::post('/download/events/{eventId}', [JebImageController::class, 'downloadEventImage']);
-    Route::post('/download/users/{userId}', [JebImageController::class, 'downloadUserImage']);
 });
 
 // Contact form
@@ -111,13 +94,36 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'sendVerificationEmail']);
     Route::post('/email/verify', [EmailVerificationController::class, 'verify']);
 
-    // Messaging routes (protected)
     Route::prefix('jeb')->group(function () {
-        Route::get('/direct-messages', [\App\Http\Controllers\JebMessageController::class, 'index']);
-        Route::post('/direct-messages', [\App\Http\Controllers\JebMessageController::class, 'store']);
-        Route::get('/direct-messages/{directMessageId}/messages', [\App\Http\Controllers\JebMessageController::class, 'getMessages']);
-        Route::post('/direct-messages/{directMessageId}/messages', [\App\Http\Controllers\JebMessageController::class, 'sendMessage']);
-        Route::post('/direct-messages/{directMessageId}/read', [\App\Http\Controllers\JebMessageController::class, 'markAsRead']);
+        Route::middleware('can:write-startup')->group(function () {
+            Route::post('/startups', [JebDataController::class, 'createStartup']);
+            Route::put('/startups/{startupId}', [JebDataController::class, 'updateStartup']);
+        });
+
+        Route::middleware('can:manage-jeb')->group(function () {
+            Route::delete('/startups/{startupId}', [JebDataController::class, 'deleteStartup']);
+            Route::post('/news', [JebDataController::class, 'createNews']);
+            Route::post('/news/{newsId}', [JebDataController::class, 'updateNews']);
+            Route::delete('/news/{newsId}', [JebDataController::class, 'deleteNews']);
+            Route::post('/events', [JebDataController::class, 'createEvent']);
+            Route::post('/events/{eventId}', [JebDataController::class, 'updateEvent']);
+            Route::delete('/events/{eventId}', [JebDataController::class, 'deleteEvent']);
+            Route::post('/users/{userId}', [JebDataController::class, 'updateUser']);
+
+            Route::prefix('images/download')->group(function () {
+                Route::post('/founders/{startupId}/{founderId}', [JebImageController::class, 'downloadFounderImage']);
+                Route::post('/investors/{investorId}', [JebImageController::class, 'downloadInvestorImage']);
+                Route::post('/news/{newsId}', [JebImageController::class, 'downloadNewsImage']);
+                Route::post('/events/{eventId}', [JebImageController::class, 'downloadEventImage']);
+                Route::post('/users/{userId}', [JebImageController::class, 'downloadUserImage']);
+            });
+        });
+
+        Route::get('/direct-messages', [JebMessageController::class, 'index']);
+        Route::post('/direct-messages', [JebMessageController::class, 'store']);
+        Route::get('/direct-messages/{directMessageId}/messages', [JebMessageController::class, 'getMessages']);
+        Route::post('/direct-messages/{directMessageId}/messages', [JebMessageController::class, 'sendMessage']);
+        Route::post('/direct-messages/{directMessageId}/read', [JebMessageController::class, 'markAsRead']);
     });
 
     // Debug route to check user data
